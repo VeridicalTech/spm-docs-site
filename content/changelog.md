@@ -2,13 +2,37 @@
 title: Changelog
 description: Dated public changes to SPM interfaces, behavior, and supported integration boundaries.
 published: 2026-08-19
-updated: 2026-11-17
+updated: 2026-11-29
 applies_to: SPM public releases
 ---
 
 # Changelog
 
 This page records dated public changes. Historical entries describe the behavior announced at the time, not a current performance guarantee.
+
+## 2026-11-29
+
+- **The data plane is public.** `/v2/ingest`, `/v2/recall`, `/v2/sources/read`,
+  `/v2/purge` and the rest are reachable on `api.spmos.ai` with an API key. The
+  proxy is no longer the only way in. See [Data plane API](data-plane.html).
+- **Transcript capture.** `spm-ingest` reads the Claude Code and Codex
+  transcripts already on disk, so a session that ran without an integration
+  still lands in memory. See [Capture local transcripts](transcripts.html).
+- **Traditional and simplified Chinese compare equal**, as do accented and
+  unaccented Latin. `距離` and `距离` now find the same memory.
+- **Oversized messages are reduced, not deleted.** The opening task is kept and
+  the rest of the space goes to instructions, open items and commands, with the
+  omissions counted. See [Provider Proxy API](proxy-api.html).
+- **Evidence carries provenance.** Read responses label each span as user,
+  assistant proposal, system constraint, observed, derived, and so on, inside
+  the signed credential.
+- **Every recall and every deletion certificate carries a provenance receipt**
+  with the same shape, refusals included. See
+  [Data plane API](data-plane.html#the-provenance-receipt).
+- **Read credentials carry their provenance inside the signature**, so a
+  relabelled credential fails verification. The evidence public keys are
+  published at `/.well-known/spm-evidence-keys.json`; purge certificates are
+  still HMAC-signed by the service.
 
 ## 2026-11-16 — Long-context budget guidance
 

@@ -46,9 +46,21 @@ Keys carry least-privilege scopes:
 
 A proxy-only integration uses memory scopes for each request; grant `receipt:read` only to tools that audit traffic.
 
+The same scopes gate the [data plane API](data-plane.html): `memory:write` covers saving, `memory:read` covers recall and reads, `memory:delete` covers purges. A deletion certificate additionally needs `audit`.
+
 The key's read/write scopes also select the Provider Proxy's default memory mode. A request may lower that mode with `x-spm-memory-mode`, but it cannot upgrade beyond the key.
 
 Console sign-in uses separate credentials from agent keys. A leaked agent key cannot open the console, and a console session cannot retrieve provider secrets.
+
+## Provenance on what comes back
+
+Evidence read back from memory carries a `provenance` label: `user`,
+`assistant_proposal`, `system_constraint`, `external_observed`,
+`expert_advisor`, `admin` or `derived`. It says what kind of statement the text
+is, so a consumer can weigh a user assertion differently from a model proposal.
+
+The label is inside the signed read credential. It cannot be changed in flight,
+and a credential that predates the claim reports `unknown` rather than guessing.
 
 ## Hygiene
 

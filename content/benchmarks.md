@@ -86,3 +86,10 @@ SPM returns evidence or abstains: in this run it returned evidence for about 95%
 - Separate retrieval/evidence recall from downstream answer phrasing.
 - Report medians and tail latency where sample size permits.
 - Never present a single request as an SLO or a general savings guarantee.
+- Hash the question set and record the hash with the result, so a number can be
+  tied to the fixture that produced it.
+- Include no-answer cases and same-vocabulary traps in every run. A set that can
+  only be answered measures retrieval, not the gate, and a gate that never
+  refuses scores well on accuracy alone.
+- One question appears once per run; a repeat silently weights that shape twice.
+- Report the refusal rate beside the accuracy.

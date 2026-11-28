@@ -56,6 +56,8 @@ PAGES = [
     ("mcp", "Guides", "MCP server"),
     ("python-sdk", "Guides", "Python SDK"),
     ("verdicts", "Guides", "Recall verdicts"),
+    ("data-plane", "Guides", "Data plane API"),
+    ("transcripts", "Guides", "Capture local transcripts"),
     ("providers", "Guides", "Bring your own provider"),
     ("local-proxy", "Guides", "Local Proxy"),
     ("proxy-api", "Guides", "Provider proxy API"),

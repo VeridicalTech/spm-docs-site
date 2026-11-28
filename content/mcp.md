@@ -34,6 +34,10 @@ Scopes: `remember` requires `memory:write`; `recall`, `read`, and `status` requi
 - `answer` is the single strongest piece of saved evidence — not a rewritten summary.
 - `evidence_refs` keep the broader supporting set, each with a short-lived read token.
 - Pass returned tokens or source IDs to `read` verbatim as JSON arrays. Use source IDs from evidence references or returned history stubs; do not invent them. Source-ID reads do not require a token, but still enforce current account, memory generation, partition, and access checks.
+- Each span `read` returns carries a `provenance` label — `user`,
+  `assistant_proposal`, `system_constraint`, `external_observed`,
+  `expert_advisor`, `admin` or `derived` — describing what kind of statement the
+  text is. It is signed into the read token, so it cannot be relabelled.
 - When nothing qualifies, you get an explicit no-evidence result with a machine-readable reason — never an invented answer.
 - `evidence_decision` is a machine-readable verdict on how strongly the returned evidence is backed (see below).
 

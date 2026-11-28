@@ -12,10 +12,11 @@ This page answers three questions: what SPM saves for you, what happens to it ov
 
 ## What gets saved
 
-Memory enters in two ways:
+Memory enters in four ways:
 
-- **Explicitly** — your agent calls the MCP `remember` tool, or you add a source in the console.
+- **Explicitly** — your agent calls the MCP `remember` tool, your service calls `POST /v2/ingest`, or you add a source in the console.
 - **Automatically** — when you use the Provider Proxy or Local Proxy, eligible user messages, visible assistant replies, and supported tool-result text can be saved for later sessions, subject to your capture policy.
+- **After the fact** — `spm-ingest` reads the transcript Claude Code or Codex already wrote, so a session that ran without any integration still lands in memory. See [Capture local transcripts](transcripts.html).
 
 Some things are **never** saved as memory, even though they pass through to your provider unchanged: model reasoning and thinking blocks, tool-call arguments, partial streamed JSON, and signatures. They belong to the provider's protocol, not to your memory.
 

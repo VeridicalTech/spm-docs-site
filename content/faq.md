@@ -17,7 +17,10 @@ Everyday questions about using SPM.
 No. You keep your own provider account and billing. SPM adds the memory layer around it.
 
 **Which integration should I pick?**  
-Hosted Provider Proxy if you want the simplest setup with dashboard receipts. Local Proxy if your provider key must stay on your machine. MCP if your agent should save and find memories explicitly without changing its model connection.
+MCP if your agent should save and find memories explicitly. The data plane API if your own service should call memory directly. `spm-ingest` if the sessions already happened and you just want them saved. Hosted Provider Proxy if you want the simplest setup with dashboard receipts and prompt compression. Local Proxy if your provider key must stay on your machine.
+
+**Can I use memory without a proxy?**  
+Yes. MCP, the data plane API and `spm-ingest` all reach memory without putting anything in the model request path. The proxy adds compression and per-request receipts; it is not required for memory.
 
 **Is SPM self-hosted?**  
 No. The memory service is hosted. Local Proxy is a local traffic component for credential custody, not a self-hosted edition.

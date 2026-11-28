@@ -2,7 +2,7 @@
 title: How SPM works
 description: Architecture of SPM-Polaris across hosted memory, provider traffic, recall, compression, storage, deletion, and failure behavior.
 published: 2026-08-19
-updated: 2026-10-20
+updated: 2026-11-29
 applies_to: SPM-Polaris
 ---
 
@@ -10,7 +10,7 @@ applies_to: SPM-Polaris
 
 A short map of which component touches your traffic, your memory, and your credentials.
 
-## One hosted memory service, three ways in
+## One hosted memory service, several ways in
 
 ```
 Hosted Provider Proxy
@@ -26,7 +26,17 @@ client -> 127.0.0.1 Local Proxy -> your provider
 
 MCP
 agent -> api.spmos.ai/mcp -> hosted SPM memory service
+
+Data plane
+your service -> api.spmos.ai/v2 -> hosted SPM memory service
+
+Transcript capture
+transcripts on disk -> spm-ingest -> api.spmos.ai/v2 -> hosted SPM memory service
 ```
+
+Every path lands in the same service and is fenced the same way. The proxy is
+the only path that also sits in front of your model traffic, which is why it is
+the only one that can compress a prompt.
 
 The Local Proxy changes where your provider key lives and how model traffic travels. It does not move the memory service onto your machine.
 

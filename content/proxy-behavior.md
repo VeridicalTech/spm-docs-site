@@ -2,7 +2,7 @@
 title: Proxy behavior & safety
 description: When SPM recall, compression, reversible fold, and protected-state bypass apply.
 published: 2026-10-30
-updated: 2026-10-30
+updated: 2026-11-29
 applies_to: Hosted Provider Proxy and Local Proxy
 schema: TechArticle
 ---
@@ -21,6 +21,21 @@ Seeing recall activity does not imply that compression is allowed.
 | Reasoning/tool state that cannot be safely rewritten | Yes, when allowed | No | `bypassed_protected_context` |
 | `shadow` mode | Yes, when allowed | Measured only | `shadow_only` |
 
+## When one message is the whole task
+
+A single oversized message is the case where shortening usually goes wrong: it
+is the task statement, and it is also the only thing that can be removed. SPM
+keeps it and reduces it instead of deleting it.
+
+The reduction is a recovery packet, not a cut-off head. The opening lines are
+kept, and the rest of the space goes to the lines that carry obligations —
+standing instructions, open items, verification commands and conclusions — each
+with its line number in the original message. Lines that did not fit are counted
+and named as omitted, so a shrunken packet is visible as one. If the message
+pins a commit, the packet says so and asks for re-verification if HEAD has moved.
+
+The packet is deterministic: no model is called, and the same message always
+produces the same packet.
 ## Testing the two paths
 
 For eligible compression, use a normal multi-turn chat request whose older

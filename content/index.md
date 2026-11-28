@@ -2,7 +2,7 @@
 title: SPM Documentation
 description: Official documentation for SPM and SPM-Polaris, including Hosted Provider Proxy, Local Proxy, MCP, governed memory, evidence, and operations.
 published: 2026-08-19
-updated: 2026-10-20
+updated: 2026-11-29
 applies_to: SPM-Polaris
 schema: WebPage
 ---
@@ -40,18 +40,24 @@ The memory service is hosted. You choose where your provider credential lives:
 | **Hosted Provider Proxy** | Stored securely by SPM | Through `api.spmos.ai` | Through SPM |
 | **Local Proxy** | In a protected configuration on your machine | Directly from Local Proxy to your provider | Memory lookup and eligible saved text still use hosted SPM |
 | **MCP** | No provider credential needed | Your agent keeps its existing model path | MCP tools call hosted SPM |
+| **Data plane API** | No provider credential needed | Your service keeps its existing model path | Your service calls `/v2` directly |
+| **Transcript capture** | No provider credential needed | Unchanged; nothing is in the request path | `spm-ingest` replays transcripts after the fact |
 
 Local Proxy is a credential-custody option, not an offline or self-hosted edition of SPM.
 
-## Three ways to use SPM
+## Ways to use SPM
 
 | Interface | Endpoint | Best for |
 |-----------|----------|----------|
-| Provider Proxy | `https://api.spmos.ai/v1` | OpenAI- or Anthropic-compatible apps that want hosted forwarding, smaller prompts, receipts, and memory |
 | MCP | `https://api.spmos.ai/mcp` | Codex, Claude Code, and other MCP clients that want explicit memory tools |
+| Data plane API | `https://api.spmos.ai/v2` | Your own service that wants recall, evidence and deletion without an agent framework |
+| Transcript capture | `spm-ingest` | Sessions that ran without any integration at all |
+| Provider Proxy | `https://api.spmos.ai/v1` | OpenAI- or Anthropic-compatible apps that want hosted forwarding, smaller prompts and receipts as well as memory |
 | Local Proxy | `http://127.0.0.1:8765` | Harnesses that support a custom Base URL while the provider key stays on your machine |
 
 Hosted interfaces accept an `spm_live_...` key. Local Proxy gives your harness a separate local token; neither the provider key nor the SPM key is exposed to the harness.
+
+The proxy is one way in, not the way in. Memory, evidence and deletion work the same through every interface above, and the data plane is what the others are built on.
 
 ## What happens to a hosted request
 
@@ -68,6 +74,8 @@ Hosted interfaces accept an `spm_live_...` key. Local Proxy gives your harness a
 - [Bring your own provider](providers.html) — credential custody and model configuration
 - [Local Proxy](local-proxy.html) — install `@spmos/local-proxy`
 - [MCP server](mcp.html) — `remember`, `recall`, `read`, `delete`, `status`
+- [Data plane API](data-plane.html) — call memory from your own service
+- [Capture local transcripts](transcripts.html) — `spm-ingest` for sessions that ran without an integration
 - [Provider Proxy API](proxy-api.html) — modes, receipts, and errors
 - [Proxy behavior & safety](proxy-behavior.html) — when memory, compression, and fold apply
 - [Best practices](best-practices.html) — reliable memory patterns and multi-user guidance
