@@ -20,6 +20,12 @@ This page records dated public changes. Historical entries describe the behavior
   still lands in memory. See [Capture local transcripts](transcripts.html).
 - **Traditional and simplified Chinese compare equal**, as do accented and
   unaccented Latin. `距離` and `距离` now find the same memory.
+- **A long Chinese question is no longer refused for its length.** The support
+  check read a long unpunctuated query only at its first and last two
+  characters, so `客户尽职调查记录保存多少年？` was refused against a memory
+  that states the answer. It now reads the whole run, and still refuses when
+  the asked property (the CEO of a platform that has none in memory) is not
+  there.
 - **Oversized messages are reduced, not deleted.** The opening task is kept and
   the rest of the space goes to instructions, open items and commands, with the
   omissions counted. See [Provider Proxy API](proxy-api.html).
