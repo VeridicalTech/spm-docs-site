@@ -259,14 +259,12 @@ def main() -> None:
             if target == "assets":
                 continue
             require(target in slugs, f"{output.name}: link to missing page /{target}")
-    # The official definitions, security, and technical-report pages were
-    # retired in the 2026-10-30 navigation rebuild, but every first-party
-    # surface (llms.txt, GitHub, Hugging Face, veridicaltech.com, the claim
-    # registry) still points at them. They are published again so those
-    # citations resolve and so answer engines can verify the entity
-    # definitions they are asked to quote.
-    for restored in ("official-definitions", "security", "technical-report"):
-        require(restored in slugs, f"restored page missing from inventory: {restored}")
+    # The official definitions and technical report were retired on
+    # 2026-11-29: the user-facing docs are the MCP and console path, and both
+    # pages were reference material nobody reads first. External surfaces that
+    # still cite them need a redirect or a new target.
+    for kept in ("security",):
+        require(kept in slugs, f"page missing from inventory: {kept}")
     for still_removed in ("compare", "roadmap"):
         require(
             still_removed not in slugs,

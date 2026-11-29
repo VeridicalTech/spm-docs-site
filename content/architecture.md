@@ -8,9 +8,9 @@ applies_to: SPM-Polaris
 
 # How SPM works
 
-A short map of which component touches your traffic, your memory, and your credentials.
+SPM stores eligible text in hosted memory, recalls it, and can shorten history. Use a hosted proxy, local proxy, MCP, data-plane, or transcript capture.
 
-## One hosted memory service, several ways in
+## Request paths
 
 ```
 Hosted Provider Proxy
@@ -34,54 +34,26 @@ Transcript capture
 transcripts on disk -> spm-ingest -> api.spmos.ai/v2 -> hosted SPM memory service
 ```
 
-Every path lands in the same service and is fenced the same way. The proxy is
-the only path that also sits in front of your model traffic, which is why it is
-the only one that can compress a prompt.
+Paths share hosted memory. Only a proxy can compress model traffic. Local Proxy keeps your key local; memory stays hosted.
 
-The Local Proxy changes where your provider key lives and how model traffic travels. It does not move the memory service onto your machine.
+The Console, `app.spmos.ai`, manages sign-in, keys, providers, billing, usage, memories, and deletion. The Request service, `api.spmos.ai`, handles authentication, limits, lookup, forwarding, MCP, and receipts. Existing SPM keys work if the Console is unavailable.
 
-## Console and request service
+## Memory and compression
 
-**Console** (`app.spmos.ai`) is where you manage sign-in, SPM keys, provider configurations, billing, usage, stored memories, and deletion.
+SPM can save eligible user messages, visible assistant replies, and supported tool-result text under your capture policy. It never saves reasoning, thinking blocks, tool-call arguments, partial JSON, or signatures.
 
-**Request service** (`api.spmos.ai`) handles agent traffic: authentication, plan limits, memory lookup, hosted forwarding, MCP, and receipts.
+For long conversations, SPM protects recent and protocol-sensitive context, then may remove older exchanges already stored safely. A large removed range may become a deterministic summary with a reversible reference. Otherwise SPM forwards full history, subject to provider limits. Shorter history does not prove every original detail remains available.
 
-Your configured SPM keys keep working even if the console is unavailable — model and MCP traffic do not pass through the dashboard.
+With OpenAI Responses and `previous_response_id`, history stays with the provider. SPM sees only the new tail, does not rewrite that history, and may add recalled memory. The result is `bypassed_protected_context`, not a compression failure.
 
-## What becomes memory
+## Deletion and failures
 
-Eligible user messages, visible assistant replies, and supported tool-result text can become memory under your capture policy. Model reasoning, thinking blocks, tool-call arguments, partial JSON, and signatures travel to and from your provider but never become memory.
+Deleting removes active memory and verifies removal. **Clear memory** resets stored memory. **Close account** also revokes credentials. Deleted source IDs remain unavailable until you clear memory; older backups expire normally.
 
-## When history gets shorter
+- Rate limiter unavailable: request blocked with `503`.
+- No evidence: explicit no-evidence result, never an invented answer.
+- Provider unavailable: provider-shaped error; memory is unaffected.
+- Saving unavailable: forwarding may continue with degraded capture. Save critical facts explicitly.
+- Lookup degraded: explicit failure or smaller result, never another account’s memory.
 
-When a conversation is long, SPM can shorten eligible older history after checking source readiness and protected context. Recent context and protocol-sensitive content are guarded against unsafe trimming. These checks do not prove semantic losslessness: saved evidence and a shorter request are not equivalent to keeping every original detail in context. If trimming is not eligible, SPM can forward full history instead; forwarding still depends on normal request validation and provider limits.
-
-### Provider-managed Responses state
-
-An OpenAI Responses request with `previous_response_id` points to history held
-by the provider. SPM can see only the new tail, so it does not rewrite or fold
-that provider-managed history. It may still recall relevant SPM memory and add
-it to the tail. This produces `bypassed_protected_context`, not a compression
-failure.
-
-For ordinary history, SPM protects recent messages and opaque tool/reasoning
-state, and removes only older exchanges whose content is safely stored. When
-the removed range is large enough, the gateway may replace it with a
-deterministic summary plus a reversible reference. Session economics records
-removed tokens, summary overhead, net saving, and references without changing
-billing or provider protocol fields.
-
-## Deletion boundary
-
-Deleting removes memory from active storage and verifies it is gone. **Clear memory** gives your account a clean slate; **Close account** also revokes credentials. A deleted source ID cannot be reused until the next clean slate, which prevents deleted content from reappearing. Backups created before a deletion age out on their normal retention schedule.
-
-## If something fails
-
-| Failure | What you see |
-|---------|--------------|
-| Rate limiter unavailable | The request is blocked (`503`) instead of guessed |
-| No saved memory answers the question | An explicit no-evidence result, never an invented answer |
-| Provider unavailable | A normal provider-shaped error; your memory is unaffected |
-| Memory saving unavailable | Model forwarding may continue with degraded capture; durable background retry is not guaranteed. Explicitly save critical facts and check readiness |
-| Console unavailable | Existing SPM keys keep working on the request service |
-| Memory lookup degraded | An explicit failure or a smaller result — never another account's memory |
+Next: [Choose an integration](integrations.html).

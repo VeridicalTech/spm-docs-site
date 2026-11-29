@@ -2,37 +2,21 @@
 title: Best practices
 description: Practical guidance for reliable, useful, and safe SPM memory, including how to phrase recall questions.
 published: 2026-09-04
-updated: 2026-10-20
+updated: 2026-11-29
 applies_to: SPM-Polaris
 ---
 
 # Best practices
 
-SPM works best when memory is treated as evidence, not as a transcript dump. The
-patterns below apply whether you use the Provider Proxy, MCP, or Local Proxy.
+Use SPM to save durable facts and retrieve only the evidence needed for the current task. This page covers what to save, how to ask, and how to handle the result.
 
-## 1. Start with a clear memory contract
+## Save useful memory
 
-Decide what should be remembered, what should not, and who owns the memory.
+Save preferences, project decisions, account constraints, recurring workflows, and facts that will matter later. Do not save passwords, access tokens, one-time debugging output, or another user’s content.
 
-Good candidates include durable preferences, project decisions, account constraints,
-recurring workflows, and facts that will matter later. Avoid passwords, access tokens,
-one-time debugging output, and content belonging to another user.
+Keep each person, workspace, customer, production environment, and test environment in a separate account or namespace. A namespace is not access control.
 
-Keep each person, workspace, or customer in a separate account and namespace. Never
-use a shared namespace as a substitute for access control.
-
-## 2. Save durable facts explicitly
-
-Use remember when a future session should reliably find a fact. Good entries are:
-
-- Specific: “I prefer vegetarian lunches on weekdays.”
-- Actionable: “The billing service must remain compatible with PostgreSQL 16.”
-- Scoped: “For the Polaris project, deploy after the migration smoke test.”
-- Time-aware: “Use the old API until the migration is complete.”
-
-Avoid vague entries such as “we discussed the project” or “remember this.” Include the
-subject and decision so the evidence can stand on its own.
+Use `remember` for a fact that a future session should find. Make it specific, actionable, scoped, and time-aware. Avoid vague entries such as “we discussed the project.”
 
 Example payload:
 
@@ -42,203 +26,64 @@ Example payload:
       "idempotency_key": "polaris-change-policy-2026-09"
     }
 
-Use a stable idempotency key when retrying the same write. A retry should not create
-duplicates.
+Use a stable `idempotency_key` when retrying the same write so the retry does not create a duplicate.
 
-## 3. Ask focused recall questions
-
-A recall question should be **minimal and sufficient**: name the one fact you
-need, and include every qualifier the answer depends on. Both halves matter —
-too broad, and you get an evidence dump instead of an answer; too narrow, and
-the gate cannot find what you already saved.
-
-| Question | Verdict |
-|----------|---------|
-| What deployment checks are required before changing the Polaris project? | Good — one intent, names the subject and the decision point |
-| Tell me about the Polaris project. | Too broad — invites a dump instead of the one fact you need |
-| `deployment checks` | Too narrow — keywords alone cannot say which project or which decision |
-| What deployment checks are required before changing Polaris, and who approved the budget? | Two intents — split into two recalls |
-
-Rules that follow from the table:
-
-- **One intent per recall.** Split compound questions and run them separately.
-- **Name the subject and the decision point.** Qualifiers such as "before
-  changing X", "for project Y", or "as of last week" let the evidence gate
-  pick the smallest sufficient set.
-- **Do not pad.** "Please tell me..." and "I was wondering..." add tokens,
-  not information.
-- **Ask in the language you saved in** when you can. Cross-language recall
-  works, but exact saved terms still match most reliably.
-- **If a recall refuses, split before you broaden.** A refused compound
-  question usually means one premise was unsupported — splitting tells you
-  which one.
-
-SPM may refuse with a verdict of `unknown` (nothing to judge) or `insufficient`
-(candidates were found but none proved the claim). Treat that as a useful answer:
-the system did not find enough trustworthy support. Do not silently replace a
-refusal with a guess.
-
-## 4. Choose the right interface
-
-### MCP
-
-Use MCP when your agent can call tools explicitly:
-
-1. remember durable facts;
-2. recall when a question depends on earlier context;
-3. read only when an evidence summary needs exact source text;
-4. delete when a source must be removed;
-5. status when you need readiness without loading content.
-
-The normal path is recall, then read. Read accepts returned `read_tokens[]` or
-`source_ids[]` from evidence references or history stubs. Copy those values; do not
-invent identifiers. Direct source-ID reads still enforce current access checks.
-
-### Provider Proxy
-
-Use the Provider Proxy when an existing OpenAI- or Anthropic-compatible application
-already has a model endpoint and you want memory without changing its tool loop.
-Keep the application provider credential and SPM credential separate, and inspect the
-request receipt when comparing cost or latency.
-
-### Local Proxy
-
-Use Local Proxy when the provider credential must stay on your machine. Local Proxy
-is a credential-custody option, not an offline memory database. Memory lookup and
-eligible saved text still use hosted SPM.
-
-## 5. Keep context small but sufficient
-
-Memory is most useful when it supplies the minimum sufficient context:
-
-- Ask for the specific decision or preference needed now (see section 3 for
-  how to shape that question).
-- Prefer a small `top_k` for simple questions; raise it only when the question
-  genuinely needs multiple facts.
-- For multi-part work, run one recall per premise instead of one broad recall
-  for everything.
-- After recall, verify every premise your task depends on is covered by
-  returned evidence — an uncovered premise is a silent gap, not a refusal.
-
-More memory is not automatically better. A large mixed context can bury the relevant
-fact and increase model input cost.
-
-## 6. Use read for provenance
-
-Recall returns concise evidence references. Use read for exact wording, ambiguity
-resolution, or an audit trail.
-
-Best practices:
-
-- Copy evidence_refs[].read_token exactly; do not parse or re-serialize it.
-- Alternatively, copy a returned source ID into `source_ids[]`; this is not an access-control bypass.
-- Send tokens as an array, even for one token.
-- Read several needed tokens in one call instead of making one call per token.
-- Call read soon after recall; read tokens are short-lived.
-- Treat expired or invalid tokens as not_found, not as valid evidence.
-- Distinguish a call-level `error` from `not_found`: an unavailable service does not prove a token expired or a source is absent.
-
-If read is slow, check whether the client is making repeated single-token calls.
-Batch tokens from one recall whenever possible.
-
-## 7. Separate users, workspaces, and environments
-
-Use distinct namespaces for personal preferences, team decisions, production and test
-environments, and different customers. Never rely on a prompt instruction for
-isolation; use account, namespace, and credential boundaries.
-
-## 8. Be deliberate about proxy auto-capture
-
-Proxy capture is convenient, but not every conversation line deserves durable memory.
-Treat tool output, generated code, logs, and repeated summaries as provisional unless
-they contain a clearly supported user decision or fact.
-
-Good practices:
-
-- Keep sensitive or transient work in an explicitly excluded path.
-- Save the final user-owned decision explicitly with remember.
-- Check readiness for critical saves; a failed automatic capture is not guaranteed a durable background retry.
-- Delete a source when it was captured by mistake.
-- Avoid repeatedly pasting the same long transcript; repetition makes topics harder
-  to distinguish.
-
-## 9. Record changes with scope and time
-
-When a preference or decision changes, record the new state and why it differs:
+When a decision changes, save the new state and explain the scope of the old one:
 
     I now prefer TypeScript for frontend work; the earlier JavaScript preference applied only to the legacy dashboard.
 
-This preserves history instead of leaving two contradictory facts with no context.
+## Ask one focused recall question
 
-## 10. Handle errors as signals
+A good `recall` names one fact, its subject, and the condition that affects the answer. Split multi-part work into one recall per premise.
 
-| Response | Meaning | Recommended action |
-|---|---|---|
-| `unknown` / `insufficient` refusal | No evidence qualified, or none proved support | Rephrase, save the fact explicitly, or proceed without memory |
-| not_found from read | Token expired, changed, or is outside the scope | Run a fresh recall |
-| memory data plane unavailable | Temporary service or network problem | Retry with backoff; avoid tight loops |
-| DATA_PLANE_BACKPRESSURE | Write queue is busy | Wait for the indicated retry window |
-| Stale session or access denied | The session or key is no longer authorized | Refresh the session and verify credential scope |
+- Good: “What deployment checks are required before changing the Polaris project?”
+- Too broad: “Tell me about the Polaris project.”
+- Too narrow: `deployment checks`
+- Two intents: “What checks are required before changing Polaris, and who approved the budget?”
 
-Do not treat a transient error as proof that memory is absent. Conversely, a successful
-HTTP response does not prove that the requested fact was found: inspect the status,
-evidence count, and evidence references.
+Do not add padding such as “Please tell me.” Ask in the language used to save the memory when possible. Use a small `top_k` for simple questions and increase it only when several facts are needed.
 
-Likewise, `supported` means the support gate passed, not that the saved statement
-is independently true or that every premise of your task has been checked.
+SPM may refuse with `unknown` when there is nothing to judge, or `insufficient` when candidates do not prove the claim. Treat that as a useful result, not as permission to guess. If a compound recall refuses, split it before broadening it.
 
-## 11. Measure quality and cost honestly
+## Choose an interface
 
-Keep a small private test set containing answerable questions, similar but unsupported
-questions, wrong-attribute questions, changed or deleted facts, and multi-premise
-questions.
+Use **MCP** when your agent can call tools directly:
 
-Track useful evidence, safe UNKNOWN responses, unsupported evidence, cross-user
-leakage, latency, provider token cost, and the complete recall-then-read flow.
+1. `remember` durable facts.
+2. `recall` when earlier context matters.
+3. `read` for exact source text or provenance.
+4. `delete` when a source must be removed.
+5. `status` when you need readiness without loading content.
 
-Do not judge memory quality from answer accuracy alone. A system that answers more
-questions by inventing support is worse than one that honestly says UNKNOWN.
+The usual path is `recall`, then `read`. Pass returned `read_tokens[]` or `source_ids[]` exactly as returned. Do not invent identifiers. Send read tokens as an array, batch them when possible, and call `read` soon because tokens are short-lived. Treat expired or invalid tokens as `not_found`.
 
-## 12. Protect credentials and source content
+Use **Hosted Provider Proxy** when an OpenAI- or Anthropic-compatible application already has a model endpoint. Keep the application credential and SPM credential separate. Inspect the request receipt when comparing cost or latency.
 
-- Store SPM keys in a secret manager or protected environment variable.
-- Never commit keys, read tokens, or full source text to Git, tickets, or logs.
-- Use separate keys for development, evaluation, and production.
-- Grant only the scopes a client needs: memory:read, memory:write, or deletion.
-- Rotate a key immediately if it appears in a terminal, screenshot, or log.
-- Treat returned source text as sensitive even when the evidence summary looked safe.
+Use **Local Proxy** when the provider credential must stay on your machine. It is a credential-custody option, not an offline memory database; lookup and eligible saved text still use hosted SPM.
 
-## 13. A reliable daily workflow
+## Keep context small
 
-1. Start with the correct account and namespace.
-2. Ask a focused recall question when earlier decisions matter.
-3. Use only returned evidence; accept UNKNOWN when it is not supported.
-4. Call read for exact wording or provenance, batching needed tokens.
-5. Save a new durable decision explicitly with remember.
-6. Delete accidental or obsolete sources.
-7. Review receipts and errors when latency or cost changes.
+Ask for the smallest trustworthy context that lets the agent act correctly. Verify that every premise your task depends on is covered by returned evidence. More memory can bury the relevant fact and increase input cost.
 
-The goal is not to maximize the amount of memory shown to the model. The goal is to
-assemble the smallest trustworthy context that lets the agent act correctly.
+Proxy auto-capture is convenient, but tool output, generated code, logs, and repeated summaries are provisional unless they contain a supported user decision or fact. Exclude sensitive or transient work, save final decisions explicitly with `remember`, and delete a source captured by mistake.
 
-## 14. Use one key for several end users safely
+## Handle errors and provenance
 
-If your application serves many people, you can keep one SPM key for the application
-while assigning every person a stable `user_partition`. A partition is an opaque,
-application-defined identifier such as your user UUID. It is not a display name and
-should not contain secrets.
+- `unknown` or `insufficient`: rephrase, save the fact explicitly, or proceed without memory.
+- `not_found` from `read`: run a fresh `recall`.
+- Memory data plane unavailable: retry with backoff; avoid tight loops.
+- `BACKPRESSURE`: wait for the indicated retry window.
+- Stale session or access denied: refresh the session and verify credential scope.
 
-Enable the `memory:partition` scope in addition to the scopes the integration already
-needs:
+A successful HTTP response does not prove that the requested fact was found. Check the status, evidence count, and evidence references. `supported` means the support gate passed; it does not independently prove the saved statement or every premise of your task.
 
-| Scope | Use |
-|---|---|
-| `memory:read` | Recall and read evidence for the current user partition |
-| `memory:write` | Remember facts for the current user partition |
-| `memory:partition` | Allow the key to select an end-user partition |
+Use `read` when you need exact wording, resolve ambiguity, or need an audit trail. Copy `evidence_refs[].read_token` exactly. A direct source-ID read still enforces access checks.
 
-Then pass the same partition on every `remember`, `recall`, and `read` call for
-that user. With MCP, a remember payload is:
+## Protect users and credentials
+
+Use separate namespaces and credentials for different users. Never rely on a prompt instruction for isolation. Store SPM keys in a secret manager or protected environment variable. Do not commit keys, read tokens, or full source text to Git, tickets, or logs. Use separate keys for development, evaluation, and production, and grant only the scopes a client needs: `memory:read`, `memory:write`, or deletion.
+
+For an application serving many people, one SPM key can use a stable opaque `user_partition` for each person. Enable `memory:partition` and pass the same partition on every `remember`, `recall`, and `read` call:
 
 ```json
 {
@@ -248,21 +93,14 @@ that user. With MCP, a remember payload is:
 }
 ```
 
-Use `user_partition: "user-123"` on the corresponding `recall` and `read` calls.
-SPM binds the value to the request and evidence token, so a recall in `user-456`
-cannot return `user-123` memory. A key that lacks `memory:partition` is rejected when
-it attempts to select a non-empty partition.
+`status` and `delete` do not accept `user_partition`; use returned source IDs instead. Your application must authenticate users and authorize partition and source-ID access. A partition-capable application key is not end-user authorization.
 
-MCP `status` and `delete` have no `user_partition` parameter. Use the returned
-source IDs to target them: `source_ids[]` for status and `source_id` for delete.
-Your application must authenticate users and authorize their partition and source-ID
-access. Possession of a partition-capable application key is not end-user authorization.
+Test that a user can see their own memory, another user cannot see it, and an unpartitioned request does not become a shared catch-all. Treat the tenant’s default space as a separate intentional shared area.
 
-Keep the value stable across sessions and environments, and test the three important
-cases: a user can see their own memory, a different user cannot see it, and an
-unpartitioned request cannot accidentally become a shared catch-all. If you provide
-explicit `source_id` values, make them unique across the tenant (for example,
-`user-123:preferences`) rather than reusing the same ID for different users.
+## Measure quality honestly
 
-Requests that omit `user_partition` use the tenant's default space. Treat that as a
-separate, intentional shared area; do not mix it with per-user data by accident.
+Keep a private test set with answerable questions, unsupported questions, wrong-attribute questions, changed or deleted facts, and multi-premise questions. Track useful evidence, safe `UNKNOWN` responses, unsupported evidence, cross-user leakage, latency, provider token cost, and the complete recall-then-read flow. A system that invents support is worse than one that honestly says `UNKNOWN`.
+
+A reliable daily workflow is: use the correct account and namespace, recall only what matters, accept unsupported results, read for exact wording, remember durable decisions, delete accidental sources, and inspect receipts when cost or latency changes.
+
+Next: [Quickstart](quickstart.html).

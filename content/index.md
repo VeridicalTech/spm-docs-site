@@ -9,74 +9,35 @@ schema: WebPage
 
 # SPM Documentation
 
-**SPM — StellarPath Memory Operating System** gives your AI agent a memory that lasts across sessions — while you keep the model provider you already use.
+SPM — StellarPath Memory Operating System — gives your agent memory that survives the session: facts, decisions and preferences come back when they matter, earlier values stay as history, and you can delete any of it with a signed record of what went.
 
-SPMOS.ai is the official website and canonical public source for SPMOS.
+You keep your own model provider. SPM sits beside it, not in front of your choice of model.
 
-What that means for you:
+SPMOS.ai is the official site and canonical public source for SPMOS. The current production product is SPM-Polaris.
 
-- **Your agent remembers.** Facts, decisions, and preferences from earlier sessions can be found again — captured automatically through the proxy, or saved explicitly through memory tools.
-- **Long conversations can use fewer input tokens.** Eligible older exchanges can be stored as sources and omitted from later prompts. Source readiness does not guarantee that every fact will be found by semantic recall; read the source when exact details matter.
-- **Memory results have evidence boundaries.** Recall can return evidence or an explicit no-evidence result. This does not guarantee that your model provider or agent will never guess or hallucinate.
-- **Your memory evolves with you.** When something changes — a preference, a configuration, a decision — SPM records the current state and keeps the earlier state as history, instead of silently overwriting it.
-- **You can delete, verifiably.** Remove one memory, all of it, or your whole account, with a signed record of what was removed.
+## Start with MCP
 
-## Current production behavior
+Add `https://api.spmos.ai/mcp` to Codex, Claude Code, or any MCP client, and sign in once at `https://app.spmos.ai` to create a key. Your agent gets five tools: `remember`, `recall`, `read`, `delete`, `status`.
 
-The hosted gateway combines evidence-gated recall, automatic capture,
-deterministic history compression, reversible fold summaries for eligible long
-histories, receipts, and tenant-scoped deletion. These decisions are
-independent: recall can work while compression is safely bypassed.
+That is the normal path. Everything below is for setups that need something else.
 
-SPM never edits provider-managed reasoning or tool state merely to save tokens.
-Responses requests with `previous_response_id`, and histories containing
-protected reasoning/tool state, may be forwarded in full. The response exposes
-why through `x-spm-continuity-state` and the hosted receipt.
+- **Hosted Provider Proxy** — point an OpenAI- or Anthropic-compatible app at `https://api.spmos.ai/v1` if you want SPM to forward the calls too. Memory, smaller prompts and receipts are applied in flight.
+- **Local Proxy** — same, but the provider key stays on your machine.
+- **Transcript capture** — `spm-ingest` for sessions that already ran without an integration.
+- **Data plane API** — `/v2` for a service that wants to call memory directly instead of through MCP.
 
-The memory service is hosted. You choose where your provider credential lives:
+## What you get
 
-| Path | Provider credential | Model traffic | Memory traffic |
-|------|---------------------|---------------|----------------|
-| **Hosted Provider Proxy** | Stored securely by SPM | Through `api.spmos.ai` | Through SPM |
-| **Local Proxy** | In a protected configuration on your machine | Directly from Local Proxy to your provider | Memory lookup and eligible saved text still use hosted SPM |
-| **MCP** | No provider credential needed | Your agent keeps its existing model path | MCP tools call hosted SPM |
-| **Data plane API** | No provider credential needed | Your service keeps its existing model path | Your service calls `/v2` directly |
-| **Transcript capture** | No provider credential needed | Unchanged; nothing is in the request path | `spm-ingest` replays transcripts after the fact |
+Recall returns evidence or says plainly that it found nothing. It does not claim your model will never guess.
 
-Local Proxy is a credential-custody option, not an offline or self-hosted edition of SPM.
+When something changes, the new value is recorded and the old one is kept as history rather than overwritten.
 
-## Ways to use SPM
+Deletion works at one memory, one source, or the whole account, and produces a signed record.
 
-| Interface | Endpoint | Best for |
-|-----------|----------|----------|
-| MCP | `https://api.spmos.ai/mcp` | Codex, Claude Code, and other MCP clients that want explicit memory tools |
-| Data plane API | `https://api.spmos.ai/v2` | Your own service that wants recall, evidence and deletion without an agent framework |
-| Transcript capture | `spm-ingest` | Sessions that ran without any integration at all |
-| Provider Proxy | `https://api.spmos.ai/v1` | OpenAI- or Anthropic-compatible apps that want hosted forwarding, smaller prompts and receipts as well as memory |
-| Local Proxy | `http://127.0.0.1:8765` | Harnesses that support a custom Base URL while the provider key stays on your machine |
+## Where to go
 
-Hosted interfaces accept an `spm_live_...` key. Local Proxy gives your harness a separate local token; neither the provider key nor the SPM key is exposed to the harness.
-
-The proxy is one way in, not the way in. Memory, evidence and deletion work the same through every interface above, and the data plane is what the others are built on.
-
-## What happens to a hosted request
-
-1. SPM authenticates your key and applies your plan and provider settings.
-2. It looks for saved memory that genuinely helps with the current request.
-3. For eligible long conversations, SPM can omit older exchanges after source-readiness checks. Compression is not a universal losslessness guarantee: tool outputs can also be elided, and stored text is not a guarantee of complete semantic recall.
-4. SPM forwards the request in the configured provider's API dialect and streams the response back.
-5. Hosted request receipts provide request metadata and memory-processing outcomes. Token-savings views are separate: the receipt lookup API does not return per-request token counts or a signed request receipt. Signed purge receipts and read tokens serve different purposes.
-
-## Start here
-
-- [Quickstart](quickstart.html) — pick a path and make your first request
-- [Your memory](memory.html) — what gets saved, how it evolves, how to recall and delete
-- [Bring your own provider](providers.html) — credential custody and model configuration
-- [Local Proxy](local-proxy.html) — install `@spmos/local-proxy`
-- [MCP server](mcp.html) — `remember`, `recall`, `read`, `delete`, `status`
-- [Data plane API](data-plane.html) — call memory from your own service
-- [Capture local transcripts](transcripts.html) — `spm-ingest` for sessions that ran without an integration
-- [Provider Proxy API](proxy-api.html) — modes, receipts, and errors
-- [Proxy behavior & safety](proxy-behavior.html) — when memory, compression, and fold apply
-- [Best practices](best-practices.html) — reliable memory patterns and multi-user guidance
-- [Benchmarks](benchmarks.html) — measured results and their limits
+- [Quickstart](quickstart.html) — first request in a few minutes
+- [Your memory](memory.html) — save, recall, and delete
+- [MCP server](mcp.html) — the five tools in detail
+- [Plans & quotas](plans.html) — limits and billing
+- [FAQ](faq.html) — short answers to the usual questions

@@ -34,7 +34,7 @@ This page records dated public changes. Historical entries describe the behavior
   the signed credential.
 - **Every recall and every deletion certificate carries a provenance receipt**
   with the same shape, refusals included. See
-  [Data plane API](data-plane.html#the-provenance-receipt).
+  [Data plane API](data-plane.html#receipts-and-readiness).
 - **Read credentials carry their provenance inside the signature**, so a
   relabelled credential fails verification. The evidence public keys are
   published at `/.well-known/spm-evidence-keys.json`; purge certificates are

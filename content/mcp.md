@@ -2,144 +2,62 @@
 title: MCP server
 description: Connect an MCP client to SPM memory tools for governed remember, recall, read, delete, and status operations.
 published: 2026-08-19
-updated: 2026-10-20
+updated: 2026-11-29
 applies_to: SPM-Polaris
 ---
 
 # MCP server
 
-MCP gives a compatible agent five explicit tools to save, find, read, and delete your SPM memory — without changing how the agent talks to its model.
+MCP gives a compatible agent five tools to save, find, read, and delete memory, without changing how the agent talks to its model.
 
 ```text
 https://api.spmos.ai/mcp
 Authorization: Bearer spm_live_...
 ```
 
-The production server name is **SPM**. The five primary tools are `remember`, `recall`, `read`, `delete`, and `status`. Compatibility aliases `add_memory`, `search_memory`, and `delete_memory` have the same schemas and behavior as `remember`, `recall`, and `delete`, respectively.
+The server is named **SPM**. The aliases `add_memory`, `search_memory`, and `delete_memory` behave exactly like `remember`, `recall`, and `delete`.
 
 ## Tools
 
-| Tool | What it does | Important parameters |
-|------|--------------|----------------------|
-| `remember` | Saves one memory, idempotently | `text`, `idempotency_key`, optional `source_id`, `topic`, `source_timestamp`, and `user_partition` |
-| `status` | Reports whether saved memories are ready to recall | optional `source_ids[]`, `wait_seconds` (up to 30) |
-| `recall` | Answers a question with the strongest saved evidence | `question` (one intent, fully qualified — see [Best practices](best-practices.html#3-ask-focused-recall-questions)), optional `top_k` (default 20; raise it for broader evidence coverage), optional `depth`, `lane_policy`, and `user_partition` |
-| `read` | Fetches a selected span or backing source | `read_tokens[]`, `source_ids[]`, or both; optional `user_partition` |
+| Tool | What it does | Parameters |
+|------|--------------|------------|
+| `remember` | Saves one memory, idempotently | `text`, `idempotency_key`, optional `source_id`, `topic`, `source_timestamp`, `user_partition` |
+| `status` | Says whether saved memories are ready to recall | optional `source_ids[]`, `wait_seconds` (up to 30) |
+| `recall` | Answers a question with the strongest saved evidence | `question` (one intent, with every qualifier it depends on), optional `top_k` (default 20), `depth`, `lane_policy`, `user_partition` |
+| `read` | Fetches a selected span or its backing source | `read_tokens[]`, `source_ids[]`, or both; optional `user_partition` |
 | `delete` | Removes one memory and everything derived from it | `source_id`, `idempotency_key` |
 
-Scopes: `remember` requires `memory:write`; `recall`, `read`, and `status` require `memory:read`; `delete` requires `memory:delete`. Selecting a non-empty `user_partition` additionally requires `memory:partition`.
+Scopes: `remember` needs `memory:write`; `recall`, `read` and `status` need `memory:read`; `delete` needs `memory:delete`. Using `user_partition` also needs `memory:partition`.
 
-## What a recall result looks like
+## What recall returns
 
-- `answer` is the single strongest piece of saved evidence — not a rewritten summary.
-- `evidence_refs` keep the broader supporting set, each with a short-lived read token.
-- Pass returned tokens or source IDs to `read` verbatim as JSON arrays. Use source IDs from evidence references or returned history stubs; do not invent them. Source-ID reads do not require a token, but still enforce current account, memory generation, partition, and access checks.
-- Each span `read` returns carries a `provenance` label — `user`,
-  `assistant_proposal`, `system_constraint`, `external_observed`,
-  `expert_advisor`, `admin` or `derived` — describing what kind of statement the
-  text is. It is signed into the read token, so it cannot be relabelled.
-- When nothing qualifies, you get an explicit no-evidence result with a machine-readable reason — never an invented answer.
-- `evidence_decision` is a machine-readable verdict on how strongly the returned evidence is backed (see below).
+`answer` is the single strongest saved line, not a rewritten summary. `evidence_refs` holds the wider supporting set, each with a short-lived read token. Pass tokens or source IDs back to `read` verbatim.
 
-## Choosing a recall depth
+Every span `read` returns carries a `provenance` label — `user`, `assistant_proposal`, `system_constraint`, `external_observed`, `expert_advisor`, `admin` or `derived` — saying what kind of statement it is. The label is signed into the token, so it cannot be relabelled.
 
-Omit `depth` to use your account default (`auto` until you change it in **Settings → Memory**). The three depths:
+When nothing qualifies you get an explicit no-evidence result with a machine-readable reason, never an invented answer. `evidence_decision` says how well the returned evidence is backed; [Recall verdicts](verdicts.html) lists its fields.
 
-- `fast` — one bounded lookup, zero provider-token spend. Best for simple, well-named questions.
-- `auto` — fast first; deeper multi-round gathering only when needed and available. A no-evidence result is not a reason to repeat paid deep calls indefinitely.
-- `deep` — multi-round gathering from the start, for hard multi-part questions ("how do A and B each relate to C"). The response reports rounds used, provider tokens, latency, why it stopped, and a configured cost estimate. That estimate is not an exact provider bill.
+Captures whose speaker cannot be attributed still appear in `source_ids` but cannot support an answer alone. Save the fact with `remember` if it matters.
 
-If no deep selector is configured, `deep` fails closed with `DEEP_RECALL_UNAVAILABLE` and `auto` simply stays on the fast path.
+A `supported` verdict means the evidence passed the support check. It is not proof the claim is true in the world. Check facts that may have changed.
 
-## Choosing a recall lane
+## Recall depth
 
-Memory enters through two kinds of channels: deliberate saves (`remember`,
-console, direct API writes) and passive captures from proxy traffic. The
-`lane_policy` parameter describes the requested preference between them. Strict lane isolation is separately evaluation-gated:
+Omit `depth` to use your account default (`auto` until you change it in **Settings → Memory**).
 
-- `explicit_first` (default) — when lane isolation is enabled, deliberate saves
-  hold recall seats first; otherwise the request follows the active retrieval policy.
-- `blended` — one shared pool, ranked purely by relevance.
-- `observed_only` — answer only from passive captures; use it for "what did I
-  say in chat" questions about proxy-captured content.
+- `fast` — one bounded lookup, no provider tokens. Good for simple, well-named questions.
+- `auto` — fast first, deeper gathering only when needed. A no-evidence result is not a reason to keep repeating paid deep calls.
+- `deep` — multi-round gathering from the start, for hard multi-part questions. The response reports rounds, tokens, latency, why it stopped, and an estimated cost, which is not your provider bill.
 
-The Provider Proxy's own continuity lookups use `blended`. Strict lane ordering
-is not a universal production guarantee; check the active deployment treatment
-before relying on it.
+Without a configured deep selector, `deep` fails closed with `DEEP_RECALL_UNAVAILABLE`.
 
-## Evidence decisions
+## Recall lane
 
-Every recall response carries an `evidence_decision` object that says how
-strongly the returned evidence backs the answer:
-
-- `status` — `supported` (the evidence passed the support gate),
-  `insufficient` (candidates were found but none proved the claim),
-  `contradicted` (the verifier refuted the claim), or `unknown` (nothing to
-  judge, for example no candidates).
-- `evidence_ids` / `source_ids` — what the decision is based on.
-- `support_failure_kinds` — when status is `insufficient`, machine-readable
-  reasons why the candidates failed support.
-- `authority` and `reason` — provenance of the judgment.
-- `sufficiency_judged` / `sufficiency_source` — who judged. `deep_selector` means
-  a model was asked and judged the evidence sufficient; `gate_only` means
-  deterministic checks accepted it and no model was asked. `gate_only` is a
-  fact about the path, not a warning.
-- `why_no_answer` — `{code, message, action_hint}` whenever the verdict is not
-  `supported`, so a client never has to parse prose to decide what to do next.
-
-Three consistency rules hold on every response, and are worth coding against:
-
-1. `status: supported` always comes with `evidence_count > 0`.
-2. An empty result never claims success: with no evidence, `gate_reason` is not
-   `passed` and `diagnostics.stop_reason` is not `sufficient`.
-3. A non-supported verdict never reports `gate_reason: passed`; the field
-   carries the decision's own reason instead (for example
-   `no_verified_evidence`).
-
-Evidence captured from a conversation is only usable when its speaker can be
-attributed. Captures that cannot be attributed still appear in `source_ids`, but
-they cannot stand alone as support: the verdict becomes `insufficient` with
-`support_failure_kinds` containing `capture_origin_unverified`, and the answer
-text is withheld. Save the fact explicitly with `remember` to make it a
-first-class memory.
-
-`supported` is a support-gate verdict, not proof that the saved claim is true in
-the world or that every premise in a compound task is covered. Check all needed
-premises and verify facts that may have changed. `insufficient` means support was
-not established — rephrase, raise `top_k`, or switch to `deep` when appropriate.
-
-### Verify the contract with your own key
-
-The rules above are executable. This probe writes one canary memory in an
-isolated partition, exercises the whole tool surface, checks the verdict rules,
-and deletes the canary:
-
-```bash
-curl -fsSLO https://docs.spmos.ai/assets/mcp-conformance.py
-export SPM_API_KEY=spm_live_...
-python3 mcp-conformance.py           # human scorecard
-python3 mcp-conformance.py --json    # CI output; exits 1 on a break
-```
-
-Contract checks must pass; capability observations (how a paraphrased question
-fares, for example) are reported separately and never fail the run.
-
-## How agents are asked to use memory
-
-SPM's MCP instructions ask capable agents to use memory quietly:
-
-1. If an earlier decision, constraint, or progress update is missing from active context, call `recall` before asking you to repeat it.
-2. Call `read` when the exact original text is needed.
-3. Continue the task with the result, without narrating that memory was searched.
-4. Not repeat an empty recall within the same logical turn.
-
-Current files, Git state, and runtime observations remain authoritative when they may have changed since a memory was written. SPM cannot force every third-party MCP runtime to follow these instructions.
+`explicit_first` (default) prefers things you saved over things the proxy captured. `blended` ranks one shared pool by relevance. `observed_only` answers only from captures, which suits "what did I say in chat" questions.
 
 ## Client configuration
 
-Codex (see the [official Streamable HTTP configuration](https://developers.openai.com/codex/mcp#streamable-http-servers)):
-
-Set the key in the environment that launches Codex, separately from the config:
+Codex, using the [official Streamable HTTP configuration](https://developers.openai.com/codex/mcp#streamable-http-servers). Keep the key in the environment, not the file:
 
 ```bash
 export SPM_API_KEY="<your SPM API key>"
@@ -166,44 +84,44 @@ Claude Code and generic MCP JSON:
 }
 ```
 
-Restart the client after adding a server so it reloads the tool catalog. A 401 `invalid_token` means the server was reached but the SPM key is missing, malformed, expired, revoked, or belongs to another environment.
+Restart the client after adding a server. A 401 `invalid_token` means the server was reached and the key was missing, malformed, expired, revoked, or from another environment.
 
-## Recommended round trip
+## Round trip
 
 1. `remember` with a stable idempotency key.
-2. Pass returned source IDs to `status`; poll or use `wait_seconds` until searchable. Stop and inspect `failed`, `dead_letter`, or `not_found` states rather than polling indefinitely.
-3. `recall` with one focused question — the single fact you need, with every
-   qualifier the answer depends on:
+2. `status` with the returned source ID until it is searchable. Stop and look at `failed`, `dead_letter` or `not_found` instead of polling forever.
+3. `recall` with one focused question: the single fact you need, with every qualifier the answer depends on.
+4. `read` when you need the exact original text.
+5. `delete` test data when you are done.
 
-       "What deployment checks are required before changing the Polaris project?"
+Reusing a deleted `source_id` returns `409 SOURCE_ID_PURGED` until you clear memory. Use a new ID for new content.
 
-4. `read` when exact original text or multiple premises are needed.
-5. `delete` test data when the workflow is complete.
+The MCP service is memory-only: it does not proxy model requests and needs no provider key. `/health`, `/livez` and `/readyz` are unauthenticated; the endpoint itself is not.
 
-After deleting a memory, reusing the same `source_id` returns `409 SOURCE_ID_PURGED` until you clear memory and start fresh. Use a new source ID for genuinely new content.
+## Check it with your own key
 
-The MCP service is memory-only. It does not proxy model requests and does not need a provider key.
+The probe writes a canary in an isolated partition, exercises the whole tool surface, checks the verdict rules, and cleans up:
 
-## Health
-
-`/health`, `/livez`, and `/readyz` are unauthenticated probes. The MCP endpoint itself requires authentication.
+```bash
+curl -fsSLO https://docs.spmos.ai/assets/mcp-conformance.py
+export SPM_API_KEY=spm_live_...
+python3 mcp-conformance.py           # scorecard
+python3 mcp-conformance.py --json    # CI output, exits 1 on a break
+```
 
 ## One key, many end users
 
-For a multi-user application, keep one application key and pass a stable opaque
-partition identifier, normally your internal user UUID, on every remember, recall,
-and read call for that user:
+Keep one application key and send a stable opaque partition per end user, normally your internal user ID:
 
-    {
-      "question": "Which writing style do I prefer?",
-      "user_partition": "user-123"
-    }
+```json
+{
+  "question": "Which writing style do I prefer?",
+  "user_partition": "user-123"
+}
+```
 
-Selecting a non-empty partition additionally requires the `memory:partition` scope.
-Partitions are isolated within the tenant, and a read token minted for one partition
-cannot be used in another. Omitting the field selects the tenant's default space.
+Partitions are isolated inside the tenant, and a read token from one partition does not work in another. Omitting the field uses the tenant default.
 
-MCP `status` and `delete` do not accept `user_partition`. Target them with returned
-source IDs (`source_ids[]` for status, `source_id` for delete). Your application
-must authenticate end users, authorize partition selection and source-ID use,
-and keep its SPM key private; partition routing alone is not end-user authorization.
+`status` and `delete` take no partition; target them with source IDs. Your application still has to authenticate end users and keep the key private: a partition is a routing label, not an authorization check.
+
+Next: [Recall verdicts](verdicts.html).

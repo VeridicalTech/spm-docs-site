@@ -87,3 +87,5 @@ where it was, so the next run retries it.
 - It does not parse other agents. Claude Code and Codex are the two supported
   formats; each needs its own parser, and the two are kept small on purpose.
 - It does not send anything the agent did not already write to disk.
+
+Next: [Best practices](best-practices.html).
