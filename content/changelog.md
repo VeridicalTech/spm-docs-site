@@ -34,7 +34,7 @@ After this page you can look up dated changes to `https://api.spmos.ai` and the 
   the signed credential.
 - **Every recall and every deletion certificate carries a provenance receipt**
   with the same shape, refusals included. See
-  [Data plane API](data-plane.html#receipts-and-readiness).
+  [Data plane API](data-plane.html#read-receipts).
 - **Read credentials carry their provenance inside the signature**, so a
   relabelled credential fails verification. The evidence public keys are
   published at `/.well-known/spm-evidence-keys.json`; purge certificates are
@@ -78,7 +78,7 @@ definitions, and Technical report. Their earlier URLs no longer resolve.
 - An empty recall can no longer report `gate_reason: passed` or
   `diagnostics.stop_reason: sufficient`, and a non-supported verdict never
   reports a passed gate. The three rules are documented in
-  [Evidence decisions](mcp.html#evidence-decisions).
+  [Recall verdicts](verdicts.html).
 - `evidence_decision.sufficiency_source` names who judged: `deep_selector` (a
   model judged the evidence sufficient) or `gate_only` (deterministic checks
   accepted it). `sufficiency_judged: false` therefore no longer means

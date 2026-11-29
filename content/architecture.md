@@ -52,12 +52,6 @@ With OpenAI Responses and `previous_response_id`, a provider-managed conversatio
 
 Deleting removes active memory and verifies removal. **Clear memory** resets stored memory. **Close account** also revokes credentials. Deleted source IDs remain unavailable until you clear memory; older backups expire normally.
 
-- Rate limiter unavailable: request blocked with `503`.
-- No evidence: explicit no-evidence result, never an invented answer.
-- Provider unavailable: provider-shaped error; memory is unaffected.
-- Saving unavailable: forwarding may continue with degraded capture. Save critical facts explicitly.
-- Lookup degraded: explicit failure or smaller result, never another account’s memory.
-
 ## Next
 
 - [Choose an integration](integrations.html).

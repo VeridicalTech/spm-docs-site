@@ -259,6 +259,22 @@ def main() -> None:
             if target == "assets":
                 continue
             require(target in slugs, f"{output.name}: link to missing page /{target}")
+    # Fragments rot silently when a heading is renamed, and the reader lands at
+    # the top of the wrong page. Check them against the built headings.
+    anchors: dict[str, set[str]] = {}
+    for slug in slugs:
+        document = (DIST / f"{slug}.html").read_text(encoding="utf-8")
+        anchors[slug] = {
+            re.sub(r"[^a-z0-9-]+", "-", match.group(1).lower()).strip("-")
+            for match in re.finditer(r'<h[23][^>]*id="([^"]+)"', document)
+        }
+    for slug in slugs:
+        document = (DIST / f"{slug}.html").read_text(encoding="utf-8")
+        for page, fragment in re.findall(r'href="/([a-z0-9-]+)#([a-z0-9-]+)"', document):
+            require(
+                fragment in anchors.get(page, set()),
+                f"{slug}.html: link to missing anchor /{page}.html#{fragment}",
+            )
     # The official definitions and technical report were retired on
     # 2026-11-29: the user-facing docs are the MCP and console path, and both
     # pages were reference material nobody reads first. External surfaces that

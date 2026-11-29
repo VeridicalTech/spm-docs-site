@@ -131,7 +131,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Branch on `result.status` (the returned operation status) or `result.supported` (whether recall is supported), not prose. Evidence has `source_id` (the saved-memory identifier) and `read_token` (the evidence verification token); see [Recall verdicts](verdicts.html). `user_partition` needs `memory:partition`. Use source IDs for MCP `status` and `delete`.
+Branch on `result.status` (the returned operation status) or `result.supported` (whether recall is supported), not prose. Evidence has [`source_id`](mcp-tools.html#parameters) and [`read_token`](mcp-tools.html#parameters); see [Recall verdicts](verdicts.html). `user_partition` needs `memory:partition`. Use source IDs for MCP `status` and `delete`.
 
 ## Run the tests
 
@@ -144,7 +144,7 @@ Do not commit SPM/provider keys. The SDK is not a self-hosted SPM deployment; se
 
 ## Verify
 
-Run the evidence-token check after supplying `read_token` and `published_keys`.
+Run the evidence-token check after supplying the token and `published_keys`.
 
 ```python
 from spm_client import verify_evidence_token

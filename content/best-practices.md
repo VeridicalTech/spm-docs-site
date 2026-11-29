@@ -31,7 +31,7 @@ Example payload:
       "idempotency_key": "polaris-change-policy-2026-09"
     }
 
-Use a stable `idempotency_key` when retrying the same write. It prevents duplicate writes.
+Use a stable [`idempotency_key`](mcp-tools.html#parameters) when retrying the same write; it prevents duplicate writes.
 
 When a decision changes, save the new state and explain the scope of the old one:
 
@@ -46,7 +46,7 @@ A good `recall` names one fact, its subject, and the condition that affects the 
 - Too narrow: `deployment checks`
 - Two intents: “What checks are required before changing Polaris, and who approved the budget?”
 
-Do not add padding such as “Please tell me.” Ask in the language used to save the memory when possible. Use a small `top_k`, the number of candidates returned, for simple questions and increase it only when several facts are needed.
+Do not add padding such as “Please tell me.” Ask in the language used to save the memory when possible. Use a small [`top_k`](mcp-tools.html#parameters) for simple questions and increase it only when several facts are needed.
 
 SPM may refuse with `unknown` when there is nothing to judge, or `insufficient` when candidates do not prove the claim. Treat that as a useful result, not as permission to guess. If a compound recall refuses, split it before broadening it.
 
@@ -60,7 +60,7 @@ Use **MCP** when your agent can call tools directly:
 4. `delete` when a source must be removed.
 5. `status` when you need readiness without loading content.
 
-The usual path is `recall`, then `read`. Pass returned `read_tokens[]`, short-lived tokens for exact reads, or `source_ids[]`, identifiers for saved sources, exactly as returned. Do not invent identifiers. Send read tokens as an array, batch them when possible, and call `read` soon because tokens are short-lived. Treat expired or invalid tokens as `not_found`.
+The usual path is `recall`, then `read`. Pass returned [`read_tokens[]`](mcp-tools.html#parameters) or [`source_ids[]`](mcp-tools.html#parameters) exactly as returned. Do not invent identifiers. Send read tokens as an array, batch them when possible, and call `read` soon because tokens are short-lived. Treat expired or invalid tokens as `not_found`.
 
 Use **Hosted Provider Proxy** when an OpenAI- or Anthropic-compatible application already has a model endpoint. Keep the application credential and SPM credential separate. Inspect the request receipt when comparing cost or latency.
 
@@ -88,7 +88,7 @@ Use `read` when you need exact wording, resolve ambiguity, or need an audit trai
 
 Use separate namespaces and credentials for different users. Never rely on a prompt instruction for isolation. Store SPM keys in a secret manager or protected environment variable. Do not commit keys, read tokens, or full source text to Git, tickets, or logs. Use separate keys for development, evaluation, and production, and grant only the scopes a client needs: `memory:read`, `memory:write`, or deletion.
 
-For an application serving many people, one SPM key can use a stable opaque `user_partition`, a per-person routing value, for each person. Enable `memory:partition` and pass the same partition on every `remember`, `recall`, and `read` call:
+For an application serving many people, one SPM key can route each person with [`user_partition`](mcp-tools.html#parameters). Enable `memory:partition` and pass the same partition on every `remember`, `recall`, and `read` call:
 
 ```json
 {

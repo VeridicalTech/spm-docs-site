@@ -12,7 +12,7 @@ After this page you can save, recall and delete memory through the MCP tools at 
 
 ## Save memory
 
-Memory enters in four ways:
+Memory enters in three ways:
 
 - Your agent calls MCP `remember`, your service calls `POST /v2/ingest`, or you add a source in the console.
 - Hosted Provider Proxy or Local Proxy captures eligible user messages, visible assistant replies, and supported tool-result text when your capture policy allows it.
@@ -34,17 +34,13 @@ Ask in natural language and name one fact with its important qualifiers. For exa
 
 SPM returns saved evidence with references to the original text. When none qualifies, it returns an explicit no-evidence result. Check `evidence_decision.status`, the evidence decision status field, and `why_no_answer`, the reason no answer was returned. A refusal does not prove the fact was never saved. See [Recall verdicts](verdicts.html).
 
-Recall depth is `auto` by default:
-
-- `fast` does one bounded lookup with no extra model cost.
-- `auto` tries a fast lookup, then gathers more evidence only when needed.
-- `deep` starts multi-round gathering for difficult questions and has the highest configured cost.
+Recall depth uses [`depth`](mcp-tools.html#parameters) and defaults to `auto`.
 
 Set the default in **Settings → Memory**. That tab also controls whether proxy conversations, user messages, and assistant replies are saved.
 
 ## Read original text
 
-Recall results include short-lived read tokens and source IDs. Pass them as `read_tokens[]`, the tokens for reading saved spans, or `source_ids[]`, the identifiers for backing sources, to `read` when you need the saved span or backing source. The current account, memory generation, the current saved-memory version, partition, and access checks still apply.
+Recall results include short-lived [`read_tokens[]`](mcp-tools.html#parameters) and [`source_ids[]`](mcp-tools.html#parameters). The current account, memory generation, saved-memory version, partition, and access checks still apply.
 
 ## Delete memory
 
@@ -58,11 +54,11 @@ A deleted source ID cannot be reused until you clear memory. Each completed purg
 
 Only your account can receive your memory. A degraded lookup fails openly or returns less; it never returns another account’s memory.
 
-A namespace is a stored-memory scope for saved data. Clearing memory starts a new generation and retires the old source IDs, so a deleted ID cannot come back.
+A [namespace](architecture.html#understand-memory-and-compression) scopes stored memory. Clearing memory starts a new memory generation and retires the old source IDs, so a deleted ID cannot come back.
 
-For several end users, use a stable `user_partition`, the stable scope assigned to one end user, with one SPM key. The key needs `memory:partition`; it travels through `remember`, `recall`, and `read`. MCP `status` and `delete` do not accept `user_partition`; use source IDs instead.
+For several end users, use a stable [`user_partition`](mcp-tools.html#parameters) with one SPM key. The key needs `memory:partition`; it travels through `remember`, `recall`, and `read`. MCP `status` and `delete` do not accept `user_partition`; use source IDs instead.
 
-Partition selection is not authentication. Your application must authorize partition and source-ID access and protect its application key. An omitted partition uses the tenant’s default space, where tenant means the account boundary. Use opaque stable IDs such as application user UUIDs, not secrets or mutable display names.
+Partition selection is not authentication. Your application must authorize partition and source-ID access and protect its application key. An omitted partition uses the tenant’s default space, where the tenant is the account boundary. Use opaque stable IDs such as application user UUIDs, not secrets or mutable display names.
 
 ## Verify
 

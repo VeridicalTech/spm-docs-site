@@ -59,15 +59,7 @@ The MCP service is memory-only: it does not proxy model requests and needs no pr
 
 ## 2. Call the tools
 
-Use these tools for the memory round trip:
-
-- `remember` saves one memory idempotently. It needs `memory:write`.
-- `status` reports whether saved memories are ready to recall. It needs `memory:read`.
-- `recall` answers a question with the strongest saved evidence. It needs `memory:read`.
-- `read` fetches a selected span or its backing source. It needs `memory:read`.
-- `delete` removes one memory and everything derived from it. It needs `memory:delete`.
-
-Using `user_partition`, an opaque per-user routing label, also needs `memory:partition`. The `remember` tool accepts `text`, `idempotency_key` (a key that prevents duplicate writes), and optional `source_id` (the saved-content identifier), `topic`, `source_timestamp` (the original event time), and `user_partition`. The `status` tool accepts optional `source_ids[]` (saved-content identifiers) and `wait_seconds` (the maximum wait) up to 30. The `recall` tool accepts one focused `question`, optional `top_k` (the result count) with default 20, `depth` (the evidence-gathering mode), `lane_policy` (the source-selection mode), and `user_partition`. The `read` tool accepts `read_tokens[]` (selected evidence tokens), `source_ids[]`, or both, plus optional `user_partition`. The `delete` tool accepts `source_id` and `idempotency_key`.
+Five tools cover the round trip: `remember`, `status`, `recall`, `read`, `delete`. Each needs its own scope. [MCP tool reference](mcp-tools.html) lists every parameter, default and result field.
 
 ## 3. Run a memory round trip
 
@@ -91,32 +83,6 @@ python3 mcp-conformance.py --json    # CI output, exits 1 on a break
 ```
 
 Expected: the conformance command exits with status 0.
-
-## `answer`
-
-`answer` is the single strongest saved line, not a rewritten summary. `evidence_refs` holds the wider supporting set, each with a short-lived read token. Pass tokens or source IDs back to `read` verbatim.
-
-Every span `read` returns carries a `provenance` label: `user`, `assistant_proposal`, `system_constraint`, `external_observed`, `expert_advisor`, `admin`, or `derived`. The label is signed into the token, so it cannot be relabelled.
-
-When nothing qualifies, you get an explicit no-evidence result with a machine-readable reason, never an invented answer. `evidence_decision` says how well the returned evidence is backed; [Recall verdicts](verdicts.html) lists its fields.
-
-Captures whose speaker cannot be attributed still appear in `source_ids` but cannot support an answer alone. Save the fact with `remember` if it matters.
-
-A `supported` verdict means the evidence passed the support check. It is not proof the claim is true in the world. Check facts that may have changed.
-
-## `depth`
-
-Omit `depth` to use your account default (`auto` until you change it in **Settings → Memory**).
-
-- `fast` performs one bounded lookup with no provider tokens. Use it for simple, well-named questions.
-- `auto` tries the fast path first and gathers more evidence only when needed. A no-evidence result is not a reason to keep repeating paid deep calls.
-- `deep` gathers evidence in multiple rounds from the start for hard, multi-part questions. The response reports rounds, tokens, latency, why it stopped, and an estimated cost, which is not your provider bill.
-
-Without a configured deep selector, `deep` fails closed with `DEEP_RECALL_UNAVAILABLE`.
-
-## `lane_policy`
-
-`explicit_first` is the default and prefers things you saved over things the proxy captured. `blended` ranks one shared pool by relevance. `observed_only` answers only from captures, which suits "what did I say in chat" questions.
 
 ## Share one key across end users
 

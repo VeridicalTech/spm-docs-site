@@ -54,6 +54,7 @@ PAGES = [
     ("plans", "Start", "Plans & quotas"),
     ("memory", "Guides", "Your memory"),
     ("mcp", "Guides", "MCP server"),
+    ("mcp-tools", "Guides", "MCP tool reference"),
     ("python-sdk", "Guides", "Python SDK"),
     ("verdicts", "Guides", "Recall verdicts"),
     ("data-plane", "Guides", "Data plane API"),

@@ -42,7 +42,7 @@ The console pre-selects `gateway:invoke`, the permission to send model requests 
 
 ## 3. Save a fact
 
-Save something with `remember`, using a fresh `source_id`, the saved-memory identifier, and `idempotency_key`, the duplicate-request identifier:
+Save something with `remember`, using a fresh [`source_id`](mcp-tools.html#parameters) and [`idempotency_key`](mcp-tools.html#parameters):
 
 ```json
 {

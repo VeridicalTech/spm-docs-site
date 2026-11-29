@@ -32,7 +32,7 @@ SPM keeps requests and responses in the configured native style. It does not tra
 Each active configuration has one upstream Base URL, credential, API style, optional custom headers and query parameters, default model, and `allowed_models[]`.
 
 - An explicit model routes to its owning configuration; without one, SPM uses the default channel/model for that API style.
-- Two active configurations cannot claim the same model within one tenant (the account boundary for active configurations) and API style.
+- Two active configurations cannot claim the same model within one [`tenant`](architecture.html) (the account boundary for active configurations) and API style.
 - One configuration can serve several models.
 
 Settings includes presets and models.dev auto-admitted providers. Auto-admission requires an HTTPS endpoint, documented credential variable, and chat-capable model. Requests remain HTTPS-only, public-IP-pinned, and SSRF-checked. Incomplete entries are discovery-only; presets do not live-fetch `/models`.

@@ -74,7 +74,7 @@ The local proxy exposes these endpoints:
 
 Keep the listener on loopback. Do not expose it as a shared gateway. Use the local token for your client, not your provider or SPM key. Use an HTTPS provider URL you trust. Protect local configuration, headers, and diagnostic output.
 
-Local Proxy requests do not create hosted receipts, so they do not appear in dashboard **Token savings** or **Recent request receipts**. Use local response headers for evidence. Responses include `x-spm-local-proxy` (local proxy marker), memory/compression state, original/forwarded/recalled token estimates, and `x-spm-continuity-state` (request continuity state).
+Local Proxy requests do not create hosted receipts, so they do not appear in dashboard **Token savings** or **Recent request receipts**. Use local response headers for evidence. Responses include `x-spm-local-proxy` (local proxy marker), memory/compression state, original/forwarded/recalled token estimates, and [`x-spm-continuity-state`](proxy-api.html#read-response-headers).
 
 `spm doctor` checks local configuration, not key scopes or a live request. `GET /v1/models` fails when the provider lacks model discovery. Configure models in **Settings → Providers**; see [Bring your own provider](providers.html).
 

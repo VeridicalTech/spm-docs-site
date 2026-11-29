@@ -21,7 +21,7 @@ Use the key with each request to an SPM endpoint:
 Authorization: Bearer spm_live_...
 ```
 
-Anthropic-dialect clients may use `x-api-key` instead, an alternative authentication header. Both headers work.
+Anthropic-dialect clients may use [`x-api-key`](proxy-api.html) instead, an alternative authentication header. Both headers work.
 
 ## 2. Choose scopes
 
@@ -38,7 +38,7 @@ Grant only what the integration needs:
 
 The [data plane API](data-plane.html) uses `memory:write`, `memory:read`, and `memory:delete` for saving, reading, and purging. A deletion certificate also needs `audit`.
 
-Read and write scopes set the Hosted Provider Proxy's default memory mode. `x-spm-memory-mode`, a header that can lower the default memory mode, may lower that mode but cannot raise it above the key's limit.
+Read and write scopes set the Hosted Provider Proxy's default memory mode. [`x-spm-memory-mode`](proxy-api.html), a header that can lower the default memory mode, may lower that mode but cannot raise it above the key's limit.
 
 ## 3. Protect each key
 
@@ -56,13 +56,13 @@ Treat all three values as secrets. `spm config` masks them; `spm config token` i
 
 ## 5. Partition end users
 
-One application key can serve multiple users. Add `memory:partition` and send a stable opaque `user_partition`, a stable identifier for one end user, with MCP `remember`, `recall`, and `read` calls. MCP `delete` and `status` do not accept it. Use an internal user UUID when possible. See [MCP server](mcp.html#one-key-many-end-users).
+One application key can serve multiple users. Add `memory:partition` and send a stable opaque [`user_partition`](mcp-tools.html#parameters), a stable identifier for one end user, with MCP `remember`, `recall`, and `read` calls. MCP `delete` and `status` do not accept it. Use an internal user UUID when possible. See [MCP server](mcp.html#share-one-key-across-end-users).
 
 A non-empty partition needs `memory:partition` plus the normal read or write scope. No partition uses the tenant's default space; the tenant is your account's isolated default space. Keep the same partition for saving, recalling, and reading evidence; omitting it never searches across all users.
 
 ## 6. Read provenance
 
-Memory evidence carries a signed `provenance` label; [MCP server](mcp.html#what-recall-returns) lists the values. A credential issued before the claim reports `unknown` rather than guessing.
+Memory evidence carries a signed `provenance` label; [MCP tool reference](mcp-tools.html#result-shape) lists the values. A credential issued before the claim reports `unknown` rather than guessing.
 
 ## Verify
 
@@ -74,4 +74,4 @@ Expected: `200`.
 
 ## Next
 
-- [Connect an MCP server](mcp.html#one-key-many-end-users)
+- [Connect an MCP server](mcp.html#share-one-key-across-end-users)

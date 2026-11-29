@@ -65,7 +65,7 @@ Each `evidence_refs` entry contains a source ID and a signed read token:
 {"source_id": "runbook-1", "read_token": "{\"payload\":{...},\"signature\":\"...\"}"}
 ```
 
-Send `read_token` values to `POST /v2/sources/read`. Returned spans carry a signed `provenance` label; [MCP server](mcp.html#what-recall-returns) lists the values.
+Send the [`read_tokens[]`](mcp-tools.html#parameters) values to `POST /v2/sources/read`. Returned spans carry a signed `provenance` label; [MCP tool reference](mcp-tools.html#result-shape) lists the values.
 
 ## Read receipts
 
@@ -84,22 +84,17 @@ Every recall and deletion certificate includes a `provenance_receipt`. It record
 
 ## Track readiness
 
-Ingest accepts the source before extraction and indexing finish. Keep `source_id` and poll `GET /v2/sources` until it is ready. Repeating identical text with the same `source_id` is a no-op; changed text replaces the source and reprocesses changed parts.
+Ingest accepts the source before extraction and indexing finish. Keep [`source_id`](mcp-tools.html#parameters) and poll `GET /v2/sources` until it is ready. Repeating identical text with the same `source_id` is a no-op; changed text replaces the source and reprocesses changed parts.
 
 ## Separate partitions
 
-`user_partition` separates end-user spaces. A source is invisible from other partitions, including the empty default partition. Another partition cannot overwrite its `source_id`.
+[`user_partition`](mcp-tools.html#parameters) separates end-user spaces. A source is invisible from other partitions, including the empty default partition. Another partition cannot overwrite its `source_id`.
 
 One ingest holds at most 12,000 characters. Use `/v2/documents` for longer input. A `429` response includes `retry_after_seconds`; wait that long before retrying. Traditional and simplified Chinese, and accented and unaccented Latin, compare equal.
 
 ## Handle errors
 
-- `401 AUTH_INVALID`: missing or unusable key.
-- `403 TENANT_ACCESS_DENIED`: the key lacks access to the endpoint or partition.
-- `409 SOURCE_ID_PURGED`: the source was purged and cannot be revived.
-- `409 SOURCE_PARTITION_CONFLICT`: another partition owns the source ID.
-- `429 BACKPRESSURE`: quota or rate limit; retry after the stated delay.
-- `503 EPOCH_AUTHORITY_UNAVAILABLE`: memory is starting for this account; retry shortly.
+See [Provider Proxy API](proxy-api.html#handle-errors-and-check-health) for HTTP errors and retry behavior.
 
 ## Verify
 

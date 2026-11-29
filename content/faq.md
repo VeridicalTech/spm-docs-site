@@ -41,7 +41,7 @@ Recall may return no evidence and a machine-readable reason. Check it, then ask 
 
 ## Which recall depth should I use?
 
-Keep `auto` for most questions. Use `deep` for hard questions and `fast` for zero extra model cost.
+Use [`depth`](mcp-tools.html#parameters) to choose recall behavior.
 
 ## How should I phrase a recall question?
 

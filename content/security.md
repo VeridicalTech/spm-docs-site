@@ -13,8 +13,8 @@ After this page you can check how `https://api.spmos.ai` protects keys, memory, 
 
 ## Protect account access
 
-- **Your account:** SPM checks API keys, scopes, your tenant (account boundary), namespace (memory partition), and current memory generation (memory version). Protect and rotate your keys.
-- **Your memory:** Recall checks tenant, namespace, generation, access, source state, and provenance before using evidence. If nothing is admissible, SPM returns an empty, `UNKNOWN`, or refused result instead of using another tenant's data.
+- **Your account:** SPM checks API keys, scopes, [`tenant`](architecture.html#understand-memory-and-compression), [`namespace`](architecture.html#understand-memory-and-compression), and [`memory generation`](architecture.html#understand-memory-and-compression). Protect and rotate your keys.
+- **Your memory:** Recall checks access, source state, and provenance before using evidence. If nothing is admissible, SPM returns an empty, `UNKNOWN`, or refused result instead of using another tenant's data.
 
 Review [integration choices](integrations.html) and [provider custody](providers.html) before choosing a boundary.
 
