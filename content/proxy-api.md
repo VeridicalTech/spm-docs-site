@@ -4,17 +4,16 @@ description: SPM Hosted Provider Proxy API endpoints, native request dialects, m
 published: 2026-08-19
 updated: 2026-11-29
 applies_to: SPM-Polaris
+mode: reference
 ---
 
 # Provider Proxy API
 
-Use this API to send requests through SPM to your configured model provider. SPM can recall memory, shorten eligible history, and record a receipt for each hosted request.
+After this page you can send requests through `https://api.spmos.ai` in your provider's dialect and read the receipts it returns.
 
-Base URL: `https://api.spmos.ai`
+## Use an endpoint
 
-Use `Authorization: Bearer spm_live_...`. Anthropic clients may use the same key in `x-api-key`.
-
-## Endpoints
+Send to the Base URL `https://api.spmos.ai` with `Authorization: Bearer spm_live_...`. Anthropic clients may put the same key in `x-api-key`.
 
 | Endpoint | Dialect |
 |----------|---------|
@@ -37,13 +36,7 @@ The default follows the scopes on your SPM key:
 | write only | `write` |
 | neither | `off` |
 
-Lower the mode for one request:
-
-```text
-x-spm-memory-mode: off | read | write | read-write
-```
-
-This header cannot grant more access than the key has.
+Lower the mode for one request with the `x-spm-memory-mode` header, set to `off`, `read`, `write` or `read-write`. It cannot grant more access than the key has.
 
 ## Choose compression
 
@@ -72,7 +65,7 @@ GET /v1/spm/requests?limit=50
 GET /v1/spm/requests/{receipt_id}
 ```
 
-Lookups require the `receipt:read` scope. The response includes metadata and lifecycle state, such as `id`, `request_id`, `protocol`, `model`, `memory_mode`, `memory_state`, `compression_mode`, `request_state`, `billing_state`, `bytes_sent`, `provider_usage_state`, `error_code`, and lifecycle timestamps.
+`receipt_id` identifies one hosted request. Lookups require the `receipt:read` scope. The response includes metadata and lifecycle state, such as `id`, `request_id`, `protocol`, `model`, `memory_mode`, `memory_state`, `compression_mode`, `request_state`, `billing_state`, `bytes_sent`, `provider_usage_state`, `error_code`, and lifecycle timestamps. `memory_state` records the memory lookup status.
 
 Usage and savings appear separately in the console. These are not signed deletion receipts, and Local Proxy traffic does not create hosted receipts.
 
@@ -80,7 +73,7 @@ SPM token counts are estimates, not provider billing measurements. A missing pro
 
 ## Read response headers
 
-Successful requests include `x-spm-*` headers for the request or receipt ID and memory and compression state. When available, `x-spm-shadow-original-tokens` and `x-spm-shadow-forwarded-tokens` are input estimates, not billing counts. `x-spm-continuity-state` reports the history decision:
+`x-spm-*` headers report request, receipt, memory, and compression state. Successful requests include `x-spm-*` headers for the request or receipt ID and memory and compression state. When available, `x-spm-shadow-original-tokens` and `x-spm-shadow-forwarded-tokens` are input estimates, not billing counts. `x-spm-continuity-state` reports the history decision:
 
 - `committed`: eligible older exchanges were removed.
 - `elided_tool_output`: eligible older tool results were shortened.
@@ -91,13 +84,13 @@ Successful requests include `x-spm-*` headers for the request or receipt ID and 
 
 A bypass only describes that check. It does not prove that no other eligible transformation occurred. Keep original artifacts when exact reproduction matters.
 
-## Protected history
+## Preserve protected history
 
 SPM may compress ordinary chat after source-bound memory coverage is ready. It preserves provider-managed Responses state such as `previous_response_id`, reasoning blocks, tool-call/tool-result pairs, and other opaque provider state. It can still recall memory without folding or deleting that state.
 
 Memory lookup uses a bounded fast path by default. A failed lookup may continue without injected context and report a degraded memory state. Automatic capture is best-effort; verify important material with memory status and read tools.
 
-## Errors and health probes
+## Handle errors and check health
 
 | HTTP | Example code | Meaning |
 |------|--------------|---------|
@@ -109,6 +102,18 @@ Memory lookup uses a bounded fast path by default. A failed lookup may continue 
 | 503 | `RATE_LIMITER_UNAVAILABLE` | Request blocked because rate-limit checking is unavailable |
 | 5xx | provider/dependency failure | Inspect the receipt and error code before retrying |
 
+`tenant` identifies the account boundary. `generation` identifies the current request state version.
+
 Health probes: `GET /health`, `GET /livez`, and `GET /readyz`.
 
-Next: [provider configuration](providers.html).
+## Verify
+
+```bash
+curl -fsS -o /dev/null -w '%{http_code}\n' https://api.spmos.ai/health
+```
+
+Expected: `200`.
+
+## Next
+
+- [Provider configuration](providers.html)

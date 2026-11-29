@@ -299,3 +299,8 @@ definitions, and Technical report. Their earlier URLs no longer resolve.
 ## 2026-08-14
 
 - Improved memory deletion reliability and retrieval quality.
+
+## Next
+
+- [Quickstart](quickstart.html)
+- [FAQ](faq.html)

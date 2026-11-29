@@ -119,3 +119,8 @@ Suite 305<br>
 Newark, DE 19713<br>
 United States<br>
 [contact@spmos.ai](mailto:contact@spmos.ai)
+
+## Next
+
+- [Review security](security.html)
+- [Terms of Service](terms.html)

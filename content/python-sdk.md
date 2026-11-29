@@ -5,13 +5,16 @@ published: 2026-10-30
 updated: 2026-11-29
 applies_to: spm-client 0.2.1 pre-release
 schema: TechArticle
+mode: how-to
 ---
 
-# Python SDK
+# Install and use the Python SDK
 
-Use the client for SPM gateway, memory, OpenAI, and Anthropic calls. Get it from [VeridicalTech/spm-client](https://github.com/VeridicalTech/spm-client); PyPI is pending.
+After this page you can call SPM gateway at `https://api.spmos.ai/v1` and memory at `https://api.spmos.ai/mcp` with the Python SDK.
 
-## Install
+## 1. Install the SDK
+
+Get the pre-release client from [VeridicalTech/spm-client](https://github.com/VeridicalTech/spm-client). PyPI is pending.
 
 ```bash
 git clone https://github.com/VeridicalTech/spm-client.git
@@ -21,7 +24,7 @@ pip install ".[integrations]"
 
 There is no public `pip install spm-client` path yet.
 
-## OpenAI and Anthropic
+## 2. Patch an OpenAI or Anthropic client
 
 Patch a client with an SPM key and gateway URL.
 
@@ -40,6 +43,8 @@ reply = client.chat.completions.create(
     messages=[{"role": "user", "content": "Hello"}],
 )
 ```
+
+For Anthropic clients, patch the client the same way:
 
 ```python
 from anthropic import Anthropic
@@ -60,12 +65,16 @@ reply = client.messages.create(
 
 Both `https://api.spmos.ai` and `https://api.spmos.ai/v1` work. Provider keys are not forwarded.
 
-## One-line OpenAI setup
+## 3. Configure one-line OpenAI setup
+
+Set the gateway URL and SPM key in the environment.
 
 ```bash
 export SPM_API_KEY=spm_live_...
 export SPM_GATEWAY_URL=https://api.spmos.ai
 ```
+
+Then build the client from the environment:
 
 ```python
 from spm_client import auto
@@ -75,9 +84,9 @@ client = auto()
 
 `auto()` checks the environment before importing the optional dependency.
 
-## Streaming
+## 4. Stream a response
 
-`stream=True` works through the OpenAI client:
+Pass `stream=True` through the OpenAI client.
 
 ```python
 stream = client.chat.completions.create(
@@ -89,9 +98,9 @@ for chunk in stream:
     print(chunk.choices[0].delta.content or "", end="")
 ```
 
-## Memory
+## 5. Save and recall memory
 
-Gateway and memory are separate. Gateway uses `SpmClient` and `ChatSession` on `/v1` and raises `SpmError`. Memory uses `AsyncSPMMemoryClient` on `/mcp` and raises `SPMError`.
+Gateway and memory are separate. Gateway uses `SpmClient` (the synchronous gateway client) and `ChatSession` (a gateway conversation) on `/v1` and raises `SpmError` (the gateway exception). Memory uses `AsyncSPMMemoryClient` (the asynchronous memory client) on `/mcp` and raises `SPMError` (the memory exception).
 
 Use memory as an async context manager.
 
@@ -122,9 +131,20 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-Branch on `result.status` (or `result.supported`), not prose. Evidence has `source_id` and `read_token`; see [Recall verdicts](verdicts.html). `user_partition` needs `memory:partition`. Use source IDs for MCP `status` and `delete`.
+Branch on `result.status` (the returned operation status) or `result.supported` (whether recall is supported), not prose. Evidence has `source_id` (the saved-memory identifier) and `read_token` (the evidence verification token); see [Recall verdicts](verdicts.html). `user_partition` needs `memory:partition`. Use source IDs for MCP `status` and `delete`.
 
-## Verify evidence offline
+## Run the tests
+
+```bash
+pip install ".[dev]"
+python -m pytest client_tests -q
+```
+
+Do not commit SPM/provider keys. The SDK is not a self-hosted SPM deployment; see [integration boundaries](integrations.html).
+
+## Verify
+
+Run the evidence-token check after supplying `read_token` and `published_keys`.
 
 ```python
 from spm_client import verify_evidence_token
@@ -135,11 +155,9 @@ print(verified.kid, verified.expiry, verified.payload)
 
 `EvidenceVerificationError.reason` distinguishes signature, expiry, and encoding failures.
 
-## Test
+Expected: the command prints the verified key ID, expiry, and payload.
 
-```bash
-pip install ".[dev]"
-python -m pytest client_tests -q
-```
+## Next
 
-Do not commit SPM/provider keys. The SDK is not a self-hosted SPM deployment; see [integration boundaries](integrations.html).
+- [Recall verdicts](verdicts.html)
+- [Integration boundaries](integrations.html)

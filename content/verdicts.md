@@ -1,15 +1,22 @@
 ---
-title: Recall verdicts
+title: Interpret recall verdicts
 description: Machine-readable evidence and sufficiency decisions returned by SPM recall.
 published: 2026-10-30
 updated: 2026-11-29
 applies_to: SPM-Polaris
 schema: TechArticle
+mode: reference
 ---
 
-# Recall verdicts
+# Interpret recall verdicts
 
-Use `evidence_decision.status` to tell whether SPM can answer.
+After this page you can read the `evidence_decision` object that `https://api.spmos.ai/v2/recall` returns.
+
+Prerequisite: Save a recall response as `response.json`.
+
+## Read the status
+
+Read `evidence_decision.status` to determine whether SPM can answer.
 
 ```json
 {
@@ -24,10 +31,27 @@ Use `evidence_decision.status` to tell whether SPM can answer.
 }
 ```
 
+## Interpret the status
+
 `supported` means the evidence answers the question. Other statuses are `insufficient`, `contradicted`, and `unknown`. Empty results are not successful decisions.
 
-For other results, use `why_no_answer` (`code`, `message`, and `action_hint`) to choose the next action. `gate_only` means deterministic acceptance.
+## Choose the next action
 
-Unattributed proxy evidence cannot stand alone as a supported answer. Save important facts with MCP `remember` when provenance matters.
+For other results, use `why_no_answer`, which contains `code`, `message`, and `action_hint`, to choose the next action. `gate_only` means deterministic acceptance.
 
-Next: [MCP](mcp.html), [Memory](memory.html), or the [Provider Proxy API](proxy-api.html).
+## Preserve provenance
+
+Unattributed proxy evidence cannot stand alone as a supported answer. Save important facts with MCP `remember` when provenance matters. See the [Provider Proxy API](proxy-api.html) for proxy details.
+
+## Verify
+
+```bash
+jq -e '.evidence_decision.status == "supported"' response.json
+```
+
+Expected: `true`.
+
+## Next
+
+- [Connect an MCP client](mcp.html)
+- [Understand memory](memory.html)

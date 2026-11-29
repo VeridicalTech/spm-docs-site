@@ -1,31 +1,47 @@
 ---
-title: Proxy behavior & safety
+title: Understand proxy behavior and safety
 description: When SPM recall, compression, reversible fold, and protected-state bypass apply.
 published: 2026-10-30
+mode: explanation
 updated: 2026-11-29
 applies_to: SPM-Polaris
 schema: TechArticle
 ---
 
-# Proxy behavior & safety
+# Understand proxy behavior and safety
 
-This page shows when SPM recalls memory, shortens chat, or protects provider state.
+After this page you can predict how `https://api.spmos.ai/v1` handles recall and compression.
 
-## What happens
+Prerequisite: Use a proxy endpoint and a multi-turn chat with older exchanges available as searchable memory.
 
-- **Long chat:** SPM may recall older exchanges and shorten removable history.
-- **Short or unavailable memory:** Recall may be empty or degraded. SPM does not shorten history when nothing is safe to remove.
-- **`previous_response_id`:** SPM keeps provider history and may add recalled memory at the end. It does not shorten that history.
-- **Protected state:** SPM does not rewrite unsafe reasoning or tool state. In `shadow` mode, it measures shortening without applying it.
+Start a multi-turn chat with older exchanges available as searchable memory.
 
-## One oversized message
+## Check recall and compression
 
-SPM keeps an oversized message instead of deleting it. Its deterministic recovery packet keeps the opening lines, then preserves instructions, open items, verification commands, and conclusions with original line numbers. It counts omitted lines and reports pinned commits, asking for re-verification if `HEAD` moved. SPM does not call a model to create the packet.
+Use a multi-turn chat whose older exchanges are searchable memory. For an eligible compression, SPM may recall older exchanges and shorten removable history. Recall may be empty or degraded when memory is short or unavailable. When nothing is safe to remove, SPM keeps the history unchanged.
 
-## Check paths
+With `previous_response_id`, SPM keeps provider history and may add recalled memory at the end. It does not shorten that history. Protected state follows the same boundary: SPM does not rewrite unsafe reasoning or tool state. In `shadow` mode, it measures shortening without applying it.
 
-For eligible compression, use a multi-turn chat whose older exchanges are searchable memory. Verify lower forwarded tokens and a committed continuity state. If history was folded, check the receipt.
+## Handle oversized messages
 
-For provider-managed Responses state, send `previous_response_id`. A large request with a small memory addition is expected. SPM token counters are estimates, and `recalled_tokens > 0` means memory was added, not that history was removed. When coverage or evidence is insufficient, SPM forwards the complete request.
+SPM keeps an oversized message instead of deleting it. Its deterministic recovery packet keeps the opening lines, then preserves instructions, open items, verification commands, and conclusions with original line numbers. It counts omitted lines and reports pinned commits. If `HEAD` moved, it asks for re-verification. SPM does not call a model to create the packet.
 
-Next: [Provider Proxy API](proxy-api.html) explains the request interface.
+## Check provider-managed state
+
+For provider-managed Responses state, send `previous_response_id`. A large request with a small memory addition is expected. SPM token counters are estimates. `recalled_tokens` greater than zero means memory was added, not that history was removed. When coverage or evidence is insufficient, SPM forwards the complete request.
+
+## Verify
+
+Check the response from the path you ran for a recorded memory or continuity result.
+
+```bash
+jq -e 'has("recalled_tokens") or has("receipt")' response.json >/dev/null && echo "proxy state recorded"
+```
+
+Expected: `proxy state recorded`
+
+For eligible compression, also verify lower forwarded tokens and a committed continuity state. If history was folded, check the receipt.
+
+## Next
+
+- [Provider Proxy API](proxy-api.html) explains the request interface.

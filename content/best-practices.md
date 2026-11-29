@@ -1,20 +1,25 @@
 ---
-title: Best practices
+title: Apply SPM memory practices
 description: Practical guidance for reliable, useful, and safe SPM memory, including how to phrase recall questions.
 published: 2026-09-04
 updated: 2026-11-29
 applies_to: SPM-Polaris
+mode: how-to
 ---
 
-# Best practices
+# Apply SPM memory practices
 
-Use SPM to save durable facts and retrieve only the evidence needed for the current task. This page covers what to save, how to ask, and how to handle the result.
+After this page you can save, ask and verify memory through `https://api.spmos.ai/mcp` without wasting recall seats.
+
+Prerequisite: Configure an MCP client or a compatible proxy.
+
+1. Save durable facts before asking SPM to recall them.
 
 ## Save useful memory
 
 Save preferences, project decisions, account constraints, recurring workflows, and facts that will matter later. Do not save passwords, access tokens, one-time debugging output, or another user’s content.
 
-Keep each person, workspace, customer, production environment, and test environment in a separate account or namespace. A namespace is not access control.
+Keep each person, workspace, customer, production environment, and test environment in a separate account or namespace. A namespace is an isolation label, not access control.
 
 Use `remember` for a fact that a future session should find. Make it specific, actionable, scoped, and time-aware. Avoid vague entries such as “we discussed the project.”
 
@@ -26,7 +31,7 @@ Example payload:
       "idempotency_key": "polaris-change-policy-2026-09"
     }
 
-Use a stable `idempotency_key` when retrying the same write so the retry does not create a duplicate.
+Use a stable `idempotency_key` when retrying the same write. It prevents duplicate writes.
 
 When a decision changes, save the new state and explain the scope of the old one:
 
@@ -41,7 +46,7 @@ A good `recall` names one fact, its subject, and the condition that affects the 
 - Too narrow: `deployment checks`
 - Two intents: “What checks are required before changing Polaris, and who approved the budget?”
 
-Do not add padding such as “Please tell me.” Ask in the language used to save the memory when possible. Use a small `top_k` for simple questions and increase it only when several facts are needed.
+Do not add padding such as “Please tell me.” Ask in the language used to save the memory when possible. Use a small `top_k`, the number of candidates returned, for simple questions and increase it only when several facts are needed.
 
 SPM may refuse with `unknown` when there is nothing to judge, or `insufficient` when candidates do not prove the claim. Treat that as a useful result, not as permission to guess. If a compound recall refuses, split it before broadening it.
 
@@ -55,7 +60,7 @@ Use **MCP** when your agent can call tools directly:
 4. `delete` when a source must be removed.
 5. `status` when you need readiness without loading content.
 
-The usual path is `recall`, then `read`. Pass returned `read_tokens[]` or `source_ids[]` exactly as returned. Do not invent identifiers. Send read tokens as an array, batch them when possible, and call `read` soon because tokens are short-lived. Treat expired or invalid tokens as `not_found`.
+The usual path is `recall`, then `read`. Pass returned `read_tokens[]`, short-lived tokens for exact reads, or `source_ids[]`, identifiers for saved sources, exactly as returned. Do not invent identifiers. Send read tokens as an array, batch them when possible, and call `read` soon because tokens are short-lived. Treat expired or invalid tokens as `not_found`.
 
 Use **Hosted Provider Proxy** when an OpenAI- or Anthropic-compatible application already has a model endpoint. Keep the application credential and SPM credential separate. Inspect the request receipt when comparing cost or latency.
 
@@ -83,7 +88,7 @@ Use `read` when you need exact wording, resolve ambiguity, or need an audit trai
 
 Use separate namespaces and credentials for different users. Never rely on a prompt instruction for isolation. Store SPM keys in a secret manager or protected environment variable. Do not commit keys, read tokens, or full source text to Git, tickets, or logs. Use separate keys for development, evaluation, and production, and grant only the scopes a client needs: `memory:read`, `memory:write`, or deletion.
 
-For an application serving many people, one SPM key can use a stable opaque `user_partition` for each person. Enable `memory:partition` and pass the same partition on every `remember`, `recall`, and `read` call:
+For an application serving many people, one SPM key can use a stable opaque `user_partition`, a per-person routing value, for each person. Enable `memory:partition` and pass the same partition on every `remember`, `recall`, and `read` call:
 
 ```json
 {
@@ -95,7 +100,7 @@ For an application serving many people, one SPM key can use a stable opaque `use
 
 `status` and `delete` do not accept `user_partition`; use returned source IDs instead. Your application must authenticate users and authorize partition and source-ID access. A partition-capable application key is not end-user authorization.
 
-Test that a user can see their own memory, another user cannot see it, and an unpartitioned request does not become a shared catch-all. Treat the tenant’s default space as a separate intentional shared area.
+Test that a user can see their own memory, another user cannot see it, and an unpartitioned request does not become a shared catch-all. Treat the tenant’s default space as a separate intentional shared area. A tenant is an isolated customer or account boundary.
 
 ## Measure quality honestly
 
@@ -103,4 +108,14 @@ Keep a private test set with answerable questions, unsupported questions, wrong-
 
 A reliable daily workflow is: use the correct account and namespace, recall only what matters, accept unsupported results, read for exact wording, remember durable decisions, delete accidental sources, and inspect receipts when cost or latency changes.
 
-Next: [Quickstart](quickstart.html).
+## Verify
+
+```bash
+spm doctor
+```
+
+Expected: `ready`.
+
+## Next
+
+- [Quickstart](quickstart.html)

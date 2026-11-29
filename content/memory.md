@@ -1,16 +1,16 @@
 ---
-title: Your memory
+title: Understand your memory
 description: How SPM writes, retrieves, admits, reads, and deletes memory with provenance, evidence gates, scopes, and verifiable lifecycle controls.
 published: 2026-08-19
 updated: 2026-11-29
 applies_to: SPM-Polaris
 ---
 
-# Your memory
+# Understand your memory
 
-SPM saves useful facts, lets you recall their evidence, and lets you remove them. This page explains what is saved, how recall works, and how deletion is verified.
+After this page you can save, recall and delete memory through the MCP tools at `https://api.spmos.ai/mcp`.
 
-## What gets saved
+## Save memory
 
 Memory enters in four ways:
 
@@ -24,15 +24,15 @@ Saving the same content twice does not create duplicates. Re-saving a changed do
 
 MCP `remember`, the console, and the direct API create **committed** memory. Proxy-captured conversation creates **observed** memory. Observed memory can be recalled, but consolidation or an explicit save must promote it.
 
-## How memory changes
+## Understand memory changes
 
 SPM can consolidate related facts into **observations**. An observation may connect a changed fact to earlier facts. It records a proof count: distinct saved facts supporting it. Deleting its backing sources removes or retires the derived memory.
 
-## Asking questions
+## Ask one focused question
 
 Ask in natural language and name one fact with its important qualifiers. For example: “What deployment checks are required before changing the Polaris project?” See [Best practices](best-practices.html#ask-one-focused-recall-question).
 
-SPM returns saved evidence with references to the original text. When none qualifies, it returns an explicit no-evidence result. Check `evidence_decision.status` and `why_no_answer`; a refusal does not prove the fact was never saved. See [Recall verdicts](verdicts.html).
+SPM returns saved evidence with references to the original text. When none qualifies, it returns an explicit no-evidence result. Check `evidence_decision.status`, the evidence decision status field, and `why_no_answer`, the reason no answer was returned. A refusal does not prove the fact was never saved. See [Recall verdicts](verdicts.html).
 
 Recall depth is `auto` by default:
 
@@ -42,11 +42,11 @@ Recall depth is `auto` by default:
 
 Set the default in **Settings → Memory**. That tab also controls whether proxy conversations, user messages, and assistant replies are saved.
 
-## Reading original text
+## Read original text
 
-Recall results include short-lived read tokens and source IDs. Pass them as `read_tokens[]` or `source_ids[]` to `read` when you need the saved span or backing source. The current account, memory generation, partition, and access checks still apply.
+Recall results include short-lived read tokens and source IDs. Pass them as `read_tokens[]`, the tokens for reading saved spans, or `source_ids[]`, the identifiers for backing sources, to `read` when you need the saved span or backing source. The current account, memory generation, the current saved-memory version, partition, and access checks still apply.
 
-## Deleting memory
+## Delete memory
 
 - **One memory:** Use MCP `delete` or the console. The memory and derived data are removed; repeating the deletion returns the original result.
 - **All memory:** Use console **Clear memory**. Active memory is wiped and verified absent.
@@ -54,14 +54,23 @@ Recall results include short-lived read tokens and source IDs. Pass them as `rea
 
 A deleted source ID cannot be reused until you clear memory. Each completed purge produces a signed receipt. Deletion removes active memory; older backups age out on their normal retention schedule.
 
-## Privacy and partitions
+## Protect privacy and partitions
 
 Only your account can receive your memory. A degraded lookup fails openly or returns less; it never returns another account’s memory.
 
-A namespace is a stored-memory scope. Clearing memory starts a new generation and retires the old source IDs, so a deleted ID cannot come back.
+A namespace is a stored-memory scope for saved data. Clearing memory starts a new generation and retires the old source IDs, so a deleted ID cannot come back.
 
-For several end users, use a stable `user_partition` with one SPM key. The key needs `memory:partition`; it travels through `remember`, `recall`, and `read`. MCP `status` and `delete` do not accept `user_partition`; use source IDs instead.
+For several end users, use a stable `user_partition`, the stable scope assigned to one end user, with one SPM key. The key needs `memory:partition`; it travels through `remember`, `recall`, and `read`. MCP `status` and `delete` do not accept `user_partition`; use source IDs instead.
 
-Partition selection is not authentication. Your application must authorize partition and source-ID access and protect its application key. An omitted partition uses the tenant’s default space. Use opaque stable IDs such as application user UUIDs, not secrets or mutable display names.
+Partition selection is not authentication. Your application must authorize partition and source-ID access and protect its application key. An omitted partition uses the tenant’s default space, where tenant means the account boundary. Use opaque stable IDs such as application user UUIDs, not secrets or mutable display names.
 
-Next: [Capture local transcripts](transcripts.html).
+## Verify
+
+Repeat `delete` for the same memory.
+
+Expected: the response returns the original deletion result.
+
+## Next
+
+- [Capture local transcripts](transcripts.html)
+- [Ask one focused recall question](best-practices.html#ask-one-focused-recall-question)

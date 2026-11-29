@@ -4,20 +4,18 @@ description: Save the Claude Code and Codex sessions already on disk into SPM me
 published: 2026-11-29
 updated: 2026-11-29
 applies_to: SPM-Polaris
+mode: how-to
 ---
 
 # Capture local transcripts
 
-Claude Code and Codex already write every session to disk. `spm-ingest` reads
-those files and saves them as memory, so a session run without the proxy still
-lands in SPM afterwards.
+After this page, you can save local Claude Code and Codex transcripts as SPM memory at `https://api.spmos.ai`.
 
-Use it when you want memory from work you did before installing anything, or
-when you would rather not put a proxy in the request path at all.
+Prerequisite: Install the package and set `SPM_API_KEY` before sending transcripts.
 
 ## Install and run
 
-The command ships with the package:
+The command ships with the package. Run a dry-run first, then send the windows:
 
 ```bash
 pip install spm-maverick
@@ -26,31 +24,23 @@ spm-ingest --dry-run            # show what would be sent
 spm-ingest                      # send it
 ```
 
-Defaults are `~/.claude/projects` and `~/.codex/sessions`. Point it elsewhere
-with `--root claude-code=DIR` or `--root codex=DIR`.
+By default, `spm-ingest` reads `~/.claude/projects` and `~/.codex/sessions`. Use `--root claude-code=DIR` or `--root codex=DIR` to point it elsewhere.
 
-## What it sends
+Use this command for work completed before you installed anything, or when you do not want a proxy in the request path.
 
-Only conversational turns: user messages and assistant text. Tool calls, tool
-results, thinking blocks, hooks and session metadata are skipped, because they
-are protocol rather than memory.
+## Limit the capture
 
-Each turn keeps its role and its timestamp. A window is closed at a turn
-boundary once it would exceed the 12,000-character ingest limit, so one long
-session becomes several sources rather than one oversized one.
+`spm-ingest` sends only conversational turns: user messages and assistant text. It skips tool calls, tool results, thinking blocks, hooks, and session metadata because they are protocol rather than memory.
 
-## Re-running is safe
+Each turn keeps its role and timestamp. When the next turn would exceed the 12,000-character ingest limit, the command closes the window at the turn boundary. One long session therefore becomes several sources instead of one oversized source.
 
-The command remembers a byte offset per file. A second run sends only what was
-appended since the first, and a window that was already sent is recognised by
-the data plane as a duplicate rather than stored twice.
+## Re-run safely
 
-A file that shrank, or was replaced, restarts from the beginning. A file that is
-still being written keeps its last turn held back until it has been quiet for a
-minute, so the newest window cannot change underneath a later run; `--flush`
-sends it anyway.
+The command stores a byte offset for each file. A later run sends only appended content, and the data plane recognizes an already sent window as a duplicate instead of storing it twice.
 
-## Options
+If a file shrinks or is replaced, the command starts again from the beginning. If a file is still being written, the command holds back its last turn until the file has been quiet for one minute. Use `--flush` to send that tail immediately.
+
+## Choose options
 
 | Flag | Default | Does |
 |------|---------|------|
@@ -65,27 +55,34 @@ sends it anyway.
 | `--base-url URL` | `https://api.spmos.ai` | Data plane origin |
 | `--token` | `$SPM_API_KEY` | API key |
 
-A first backfill of a long history processes each window separately, so
-`--since-days` and `--max-windows` are the two knobs that bound how much you do
-in one go.
+For a long first backfill, use `--since-days` and `--max-windows` to bound the number of windows processed in one run. Each window is processed separately.
 
 ## Schedule it
 
-The command is a single pass and exits. Run it from cron, a launch agent or a
-systemd timer — for example every fifteen minutes with a short settle window:
+The command runs once and exits. Run it from cron, a launch agent, or a systemd timer. This example runs every fifteen minutes with a five-minute settle window:
 
 ```cron
 */15 * * * * SPM_API_KEY=... spm-ingest --since-days 7 --settle-seconds 300
 ```
 
-It exits non-zero if any file failed, and the cursor for a failed file is left
-where it was, so the next run retries it.
+The command exits non-zero if any file fails. Its cursor for a failed file stays where it was, so the next run retries that file.
 
-## What it does not do
+## Avoid unsupported inputs
 
-- It does not watch files; it runs and exits.
-- It does not parse other agents. Claude Code and Codex are the two supported
-  formats; each needs its own parser, and the two are kept small on purpose.
-- It does not send anything the agent did not already write to disk.
+The command does not watch files. It runs once and exits.
 
-Next: [Best practices](best-practices.html).
+It does not parse other agents. Claude Code and Codex are the two supported formats. Each format has its own parser, and the parsers are kept small on purpose.
+
+It does not send anything the agent did not already write to disk.
+
+## Verify
+
+```bash
+spm-ingest --dry-run
+```
+
+Expected: The command prints the windows it would send and sends nothing.
+
+## Next
+
+- [Read best practices](best-practices.html)

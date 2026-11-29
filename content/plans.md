@@ -8,9 +8,9 @@ applies_to: SPM-Polaris
 
 # Plans & quotas
 
-Your plan covers memory use. Your model provider bills model use separately; SPM does not resell inference.
+After this page you can check your limits and charges in Billing at `https://app.spmos.ai`.
 
-## Plans
+## Compare plans
 
 Confirm price and availability in **Billing** before buying.
 
@@ -24,7 +24,7 @@ Confirm price and availability in **Billing** before buying.
 | Provider channels | 1 | 3 | 10 | Reviewed before activation |
 | Support | Community | Email | Priority | Dedicated |
 
-## Limits
+## Check limits
 
 - Requests above the rate limit return `429`. If SPM cannot verify the limit, it blocks the request and returns `503 RATE_LIMITER_UNAVAILABLE`.
 - Writes above the monthly allowance return `429` until the period resets or you upgrade.
@@ -33,11 +33,11 @@ Confirm price and availability in **Billing** before buying.
 
 The **Dashboard** shows usage. Writes, stored memories, and rate limits are hard caps.
 
-## Recalls beyond the allowance
+## Pay for extra recalls
 
-Starter and Growth include 5,000 and 50,000 recalls per month. Extra recalls cost **$2 per 1,000**, billed at period end. Counts are per tenant per calendar day and appear in **Billing**. Free has a hard cap and is never metered.
+Starter and Growth include 5,000 and 50,000 recalls per month. Extra recalls cost **$2 per 1,000**, billed at period end. Counts are per tenant (your account) per calendar day and appear in **Billing**. Free has a hard cap and is never metered.
 
-## Upgrading and renewal
+## Upgrade or renew
 
 1. Open **Billing**.
 2. Choose monthly or yearly billing.
@@ -47,8 +47,10 @@ A paid plan remains active through its period end. If renewal fails, Stripe retr
 
 If checkout or plan changes are disabled, no billing mutation is attempted. Contact [contact@spmos.ai](mailto:contact@spmos.ai). Enterprise terms are reviewed individually.
 
-## What counts as a memory write?
+## Count memory writes
 
 One stored memory source counts as a write, whether it comes from the MCP `remember` tool, the console, or automatic capture from proxied conversations. Recalls, reads, receipts, and status checks are requests, not writes.
 
-Next: [Authentication & API keys](authentication.html).
+## Next
+
+- [Authentication & API keys](authentication.html)

@@ -4,13 +4,16 @@ description: Compare SPM-Polaris Hosted Provider Proxy, Local Proxy, and MCP by 
 published: 2026-08-22
 updated: 2026-11-29
 applies_to: SPM-Polaris
+mode: explanation
 ---
 
 # Choose an integration
 
-Choose where model traffic, provider credentials, and memory calls live. All use hosted memory.
+After this page you can pick between `https://api.spmos.ai/mcp` and `https://api.spmos.ai/v1` for your setup.
 
 ## Compare the paths
+
+Choose the path that matches where you want credentials, model traffic, memory calls, and runtime responsibility to live; all three use hosted memory.
 
 | Path | Credential | Model traffic | Memory | You operate |
 |---|---|---|---|---|
@@ -18,7 +21,7 @@ Choose where model traffic, provider credentials, and memory calls live. All use
 | Local Proxy | Local | Through local proxy | Automatic unless off | Local proxy |
 | MCP | Application | Direct to provider | Explicit tools | Provider and tools |
 
-## Hosted Provider Proxy
+## Use Hosted Provider Proxy
 
 Use a managed endpoint. SPM receives, recalls, compresses eligible content, forwards in the provider's API dialect, streams the response, and records request metadata.
 
@@ -26,7 +29,7 @@ Provider requests and eligible memory content pass through SPM. Receipts have no
 
 See the [Hosted Proxy quickstart](quickstart.html), [provider configuration](providers.html), and [Provider proxy API](proxy-api.html).
 
-## Local Proxy
+## Use Local Proxy
 
 Keep the provider credential and request hop on your machine. The credential stays in a permissions-restricted local configuration file and goes directly to the provider. SPM does not receive or store it. The package does not encrypt that file.
 
@@ -34,13 +37,13 @@ The SPM API key and eligible query or memory content still reach hosted SPM unle
 
 See the [Local Proxy setup guide](local-proxy.html), [source code](https://github.com/VeridicalTech/spm-local-proxy), and [npm package](https://www.npmjs.com/package/@spmos/local-proxy).
 
-## MCP
+## Use MCP
 
 Use this when your application should own inference and call memory explicitly. It keeps the provider credential, calls the provider directly, and invokes SPM through `remember`, `recall`, `read`, `delete`, and `status` tools.
 
 SPM sees only submitted memory content. Inference receipts and provider accounting stay in your application or provider account. See the [MCP server](mcp.html).
 
-## Python SDK and drop-in clients
+## Use Python SDK and drop-in clients
 
 The pre-release Python client is source at [github.com/VeridicalTech/spm-client](https://github.com/VeridicalTech/spm-client). It provides typed memory and receipt APIs plus OpenAI and Anthropic helpers. See the [Python SDK guide](python-sdk.html).
 
@@ -50,4 +53,7 @@ The repository is proprietary. PyPI release approval is pending, so do not docum
 
 Match the path to credential custody, routing, data processing, observability, and runtime ownership. A local provider credential does not make the system local.
 
-Next: [Hosted Proxy quickstart](quickstart.html).
+## Next
+
+- [Hosted Proxy quickstart](quickstart.html)
+- [MCP server](mcp.html)

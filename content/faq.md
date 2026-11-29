@@ -9,73 +9,113 @@ schema: FAQPage
 
 # FAQ
 
-About SPM.
+After this page you can answer the usual questions about connecting to `https://api.spmos.ai/mcp` and keeping memory clean.
 
-## Do I have to move my model provider account?
-No. Keep your provider account and billing. SPM adds memory.
+## Which integration should I choose?
 
-## Which integration should I pick?
 Use MCP `remember` for explicit memory, the data plane API for direct calls, `spm-ingest` for past sessions, Hosted Provider Proxy for hosted setup, or Local Proxy to keep your key local.
 
-## Can I use memory without a proxy?
-Yes. MCP, the data plane API, and `spm-ingest` reach memory directly. The proxy adds compression.
+## Do I need a new provider account?
 
-## Is SPM self-hosted?
-No. SPM is hosted. Local Proxy handles credentials and traffic.
+Keep your provider account and billing. SPM adds memory.
+
+## Can I reach memory without the proxy?
+
+Use MCP, the data plane API, or `spm-ingest` to reach memory directly. The proxy adds compression.
+
+## Should I use hosted SPM or Local Proxy?
+
+SPM is hosted. Local Proxy handles credentials and traffic.
 
 ## What does SPM save?
+
 SPM saves explicit content and, with automatic capture, eligible messages, replies, and tool results. It excludes reasoning, thinking blocks, tool-call arguments, and partial JSON. Capture is best-effort.
 
-## What happens when I change my mind about something?
+## How do I correct information that changed?
+
 State what changed and when, inspect evidence, and delete obsolete material if needed.
 
-## What happens when the answer isn't in memory?
+## What if recall finds nothing?
+
 Recall may return no evidence and a machine-readable reason. Check it, then ask or look elsewhere.
 
 ## Which recall depth should I use?
+
 Keep `auto` for most questions. Use `deep` for hard questions and `fast` for zero extra model cost.
 
 ## How should I phrase a recall question?
+
 Ask for one fact and its qualifiers, such as “What deployment checks are required before changing the Polaris project?” See [Best practices](best-practices.html#ask-one-focused-recall-question).
 
-## Can another account see my memory?
-No. Memory belongs to your tenant, and results are checked against it.
+## How do I keep memory inside my account?
 
-## When will I see token savings?
-When older history is shortened. Short chats may show no reduction. Memory is not a lossless archive.
+Memory belongs to your tenant, your account's memory boundary, and results are checked against it. Another account cannot see it.
 
-## Are the token numbers my provider's bill?
-No. SPM figures are estimates; your provider bills separately.
+## Why do I see no token savings?
 
-## What does SPM charge for?
+You see token savings when older history is shortened. Short chats may show no reduction. Memory is not a lossless archive.
+
+## Is provider billing separate from SPM?
+
+SPM figures are estimates, not your provider's bill. Your provider bills separately.
+
+## Where do I check what my plan charges?
+
 Your plan covers memory; see [Plans & quotas](plans.html). Your provider bills usage.
 
-## Must SPM store my provider key?
-No. With Local Proxy, the key stays in protected local configuration and goes directly to the provider.
+## How do I keep my provider key on my machine?
 
-## What still reaches SPM when I use Local Proxy?
+With Local Proxy, the key stays in protected local configuration and goes directly to the provider.
+
+## How do I recognize Local Proxy traffic?
+
 Memory lookups, recall results, and eligible saved text reach SPM. The full provider request goes directly to the provider.
 
-## Who selects the model?
-Your client selects it. SPM routes it through your provider.
+## How is the model chosen?
 
-## Can I delete my data?
-Yes. Delete one memory, all memory with **Clear memory**, or your account with **Close account**. Deletion produces a signed receipt.
+Your client selects the model. SPM routes it through your provider.
 
-## Why can't I reuse a deleted source ID?
+## How do I delete stored data?
+
+Delete one memory, all memory with **Clear memory**, or your account with **Close account**. Deletion produces a signed receipt.
+
+## Can I reuse a deleted source ID?
+
 Until you clear memory, the deleted ID stays blocked. Use a new ID.
 
-## Why does `spm doctor` pass while a live request fails?
-`doctor` checks local configuration, not key scopes, provider credentials, or a complete live request.
+## How do I diagnose a failing live request?
+
+`spm doctor` checks local configuration, not key scopes, provider credentials, or a complete live request.
 
 ## Where are Local Proxy receipts?
-Local Proxy exposes per-request `x-spm-*` headers. It does not create hosted receipts or dashboard savings views.
 
-## Why did my request go through unchanged?
+Local Proxy exposes per-request `x-spm-*` headers, which identify request receipts. It does not create hosted receipts or dashboard savings views.
+
+## Why was a request forwarded unchanged?
+
 Compression may find nothing eligible or prevent removal. Inspect memory, compression, and continuity state; tool-output shortening is separate.
 
-## Why did a very large Responses request add only a few memory tokens?
-With `previous_response_id`, reasoning items, or protected tool state, SPM preserves provider history and injects recall at the tail. The receipt shows `bypassed_protected_context`.
+## Why is a Responses request large?
+
+With `previous_response_id`, reasoning items, or protected tool state, SPM preserves provider history and injects recall at the tail. The receipt shows `bypassed_protected_context` when protected context was bypassed.
 
 ## How do I test compression and folding?
+
 Use a multi-turn history whose older exchanges are searchable memory. Do not use `previous_response_id`; verify a lower forwarded count and `committed` continuity. Test provider-managed Responses separately and expect the protected bypass.
+
+## How do I check the setup?
+
+Run the doctor and read the result.
+
+```bash
+spm doctor
+```
+
+Expected: `pass`.
+
+## Where do I go next?
+
+Start with one of these.
+
+- [Ask one focused recall question](best-practices.html#ask-one-focused-recall-question)
+- [Review plans and quotas](plans.html)

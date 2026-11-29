@@ -1,18 +1,19 @@
 ---
-title: Local Proxy
+title: Install and run the local proxy
 description: Install and operate the SPM Local Proxy while keeping the provider credential and provider traffic on a machine you control.
 published: 2026-08-21
 updated: 2026-11-29
 applies_to: SPM-Polaris and @spmos/local-proxy 0.1.x
+mode: how-to
 ---
 
-# Local Proxy
+# Install and run the local proxy
 
-`@spmos/local-proxy` keeps your provider key and model traffic on your machine. Memory lookups and eligible saved text still use hosted SPM.
+After this page, you can run `@spmos/local-proxy` at `http://127.0.0.1:8765` and route model requests through it.
 
-Current release: **`@spmos/local-proxy@0.1.2`**.
+## Install the proxy
 
-## Install
+Install the current release, configure it, check the local configuration, and start the foreground process.
 
 ```bash
 npm install --global @spmos/local-proxy@0.1.2
@@ -27,20 +28,22 @@ Setup asks for provider and SPM URLs and keys, API style, optional headers or qu
 
 ## Configure your client
 
-The examples use `127.0.0.1:8765`; replace it with your address. Hosted memory uses `https://api.spmos.ai`. Protect `$SPM_CONFIG_HOME`, `$XDG_CONFIG_HOME/spm`, or `~/.config/spm`.
+Use `127.0.0.1:8765` in these examples, or replace it with your address. Hosted memory uses `https://api.spmos.ai`. Protect `$SPM_CONFIG_HOME`, `$XDG_CONFIG_HOME/spm`, or `~/.config/spm`.
 
-Codex:
+Generate the Codex configuration and local client token.
 
 ```bash
 spm print-config codex
 export SPM_LOCAL_PROXY_TOKEN="$(spm config token)"
 ```
 
-Claude Code:
+Generate the Claude Code configuration.
 
 ```bash
 spm print-config claude
 ```
+
+Set the Claude Code endpoint and local token.
 
 ```bash
 ANTHROPIC_BASE_URL="http://127.0.0.1:8765"
@@ -49,37 +52,44 @@ ANTHROPIC_API_KEY="$SPM_LOCAL_PROXY_TOKEN"
 
 OpenAI-compatible SDKs use `http://127.0.0.1:8765/v1`. Anthropic Messages uses the `anthropic_messages` API style.
 
-## Data and limits
+## Keep data and limits in mind
 
-Provider key, SPM key, and local token stay in local configuration. The provider key goes to the provider, the SPM key is used for memory calls, and the local token goes to your client.
+The provider key, SPM key, and local token stay in local configuration. The provider key goes to the provider, the SPM key is used for memory calls, and the local token goes to your client.
 
 Recall queries and eligible captured text go to SPM. Full provider requests go to the provider. Values containing `$API_KEY` are secrets.
 
 Compression and tool-output elision can shorten history. Capture is best-effort, and memory is not a lossless archive. Keep originals when exact recovery matters. Verify important memories with status and read tools.
 
-## Local endpoints
+## Use local endpoints
 
-| Endpoint | Behavior |
-|----------|----------|
-| `POST /v1/chat/completions` | OpenAI-compatible upstream |
-| `POST /v1/responses` | OpenAI-compatible upstream |
-| `POST /v1/messages` | Anthropic Messages upstream |
-| `GET /v1/models` | Upstream discovery for the configured OpenAI-compatible channel |
-| `GET /health` / `GET /livez` | Local process checks |
+The local proxy exposes these endpoints:
 
-## Security and troubleshooting
+- `POST /v1/chat/completions`: OpenAI-compatible upstream.
+- `POST /v1/responses`: OpenAI-compatible upstream.
+- `POST /v1/messages`: Anthropic Messages upstream.
+- `GET /v1/models`: upstream discovery for the configured OpenAI-compatible channel.
+- `GET /health` and `GET /livez`: local process checks.
 
-- Keep the listener on loopback. Do not expose it as a shared gateway.
-- Use the local token for your client, not your provider or SPM key.
-- Use an HTTPS provider URL you trust.
-- Protect local configuration, headers, and diagnostic output.
+## Secure and troubleshoot the proxy
 
-Local Proxy requests do not create hosted receipts, so they do not appear in dashboard **Token savings** or **Recent request receipts**. Use local response headers for evidence. Responses include `x-spm-local-proxy`, memory/compression state, original/forwarded/recalled token estimates, and `x-spm-continuity-state`.
+Keep the listener on loopback. Do not expose it as a shared gateway. Use the local token for your client, not your provider or SPM key. Use an HTTPS provider URL you trust. Protect local configuration, headers, and diagnostic output.
 
-- `spm doctor` checks local configuration, not key scopes or a live request.
-- `GET /v1/models` fails when the provider lacks model discovery. Configure models in **Settings → Providers**; see [Bring your own provider](providers.html).
-- No reduction on a short or new conversation is expected.
-- Multiple providers need separate config homes and ports.
-- Stop the foreground process with `Ctrl+C`; this release has no daemon manager.
+Local Proxy requests do not create hosted receipts, so they do not appear in dashboard **Token savings** or **Recent request receipts**. Use local response headers for evidence. Responses include `x-spm-local-proxy` (local proxy marker), memory/compression state, original/forwarded/recalled token estimates, and `x-spm-continuity-state` (request continuity state).
 
-For the next step, see [Bring your own provider](providers.html).
+`spm doctor` checks local configuration, not key scopes or a live request. `GET /v1/models` fails when the provider lacks model discovery. Configure models in **Settings → Providers**; see [Bring your own provider](providers.html).
+
+No reduction on a short or new conversation is expected. Multiple providers need separate config homes and ports. Stop the foreground process with `Ctrl+C`; this release has no daemon manager.
+
+## Verify
+
+Check that the local health endpoint responds successfully.
+
+```bash
+curl -i http://127.0.0.1:8765/health
+```
+
+Expected: `HTTP/1.1 200`.
+
+## Next
+
+- [Bring your own provider](providers.html)
