@@ -52,6 +52,17 @@ With OpenAI Responses and `previous_response_id`, a provider-managed conversatio
 
 Deleting removes active memory and verifies removal. **Clear memory** resets stored memory. **Close account** also revokes credentials. Deleted source IDs remain unavailable until you clear memory; older backups expire normally.
 
+## Names
+
+| Name | Means |
+|---|---|
+| SPMOS | StellarPath Memory Operating System, the governed long-term-memory system and the master brand. |
+| SPM | The approved short form of SPMOS. Not a separate product or entity. |
+| SPM-Polaris | The current production SPMOS product. |
+| SPMOS.ai | The official website and canonical public source of SPMOS. |
+
+These names are related but not interchangeable.
+
 ## Next
 
 - [Choose an integration](integrations.html).
