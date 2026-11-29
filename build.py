@@ -349,6 +349,12 @@ def main() -> None:
 
     for name in ("site.css", "site.js", "social-icons.svg", "mcp-conformance.py"):
         shutil.copy(ROOT / "assets" / name, DIST / "assets" / name)
+    # The media kit tells editors to attach this URL as the post image, so it
+    # has to exist at a stable path rather than as a build-time hash.
+    shutil.copy(
+        ROOT / "assets" / "social" / "spmos-technical-report-social.png",
+        DIST / "assets" / "spmos-technical-report-social.png",
+    )
     for name in (
         "orbit-favicon-64.webp",
         "orbit-lockup-186.webp",
