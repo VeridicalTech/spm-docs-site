@@ -312,6 +312,15 @@ def write_machine_files(pages: list[tuple[str, dict[str, str]]]) -> None:
         "  Cache-Control: public, max-age=300, stale-while-revalidate=300, stale-if-error=86400\n",
         encoding="utf-8",
     )
+    # Pages retired from the navigation are still cited from GitHub, Hugging
+    # Face, veridicaltech.com and the claim registry, so they redirect instead
+    # of 404ing. Cloudflare Pages reads this file.
+    (DIST / "_redirects").write_text(
+        "/benchmarks /faq 301\n"
+        "/technical-report /architecture 301\n"
+        "/official-definitions /architecture 301\n",
+        encoding="utf-8",
+    )
     (DIST / "llms.txt").write_text(
         "# SPM Documentation\n\n"
         "> Official technical documentation for SPMOS, the StellarPath Memory Operating System.\n\n"
