@@ -10,6 +10,12 @@ to `dist/` by `build.py`. No JS framework.
 - `assets/logo/` — brand images copied into `dist/assets/` at build time
 - `build.py` — renders every `content/*.md` page into `dist/`
 
+## Writing
+
+Every page follows `WRITING_RULES.md`: one mode per page, an outcome
+sentence first, verb headings, code next to its step, `## Verify`, `## Next`.
+Read it before adding a page.
+
 ## Build
 
 ```bash
