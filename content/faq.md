@@ -113,7 +113,7 @@ spm doctor
 
 Expected: `pass`.
 
-## Where do I go next?
+## Next
 
 Start with one of these.
 

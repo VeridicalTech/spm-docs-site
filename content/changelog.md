@@ -8,7 +8,7 @@ applies_to: SPM public releases
 
 # Changelog
 
-This page records dated public changes. Historical entries describe the behavior announced at the time, not a current performance guarantee.
+After this page you can look up dated changes to `https://api.spmos.ai` and the console. Historical entries describe the behavior announced at the time, not a current performance guarantee.
 
 ## 2026-11-29
 
