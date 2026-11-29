@@ -319,7 +319,10 @@ def write_machine_files(pages: list[tuple[str, dict[str, str]]]) -> None:
     (DIST / "_redirects").write_text(
         "/benchmarks /faq 301\n"
         "/technical-report /architecture 301\n"
-        "/official-definitions /architecture 301\n",
+        "/official-definitions /architecture 301\n"
+        # Browsers ask for these two paths regardless of the declared icon.
+        "/favicon.ico /assets/orbit-favicon-64.webp 301\n"
+        "/apple-touch-icon.png /assets/orbit-lockup-186.webp 301\n",
         encoding="utf-8",
     )
     (DIST / "llms.txt").write_text(
