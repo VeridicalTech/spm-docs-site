@@ -16,7 +16,7 @@ After this page, you can run `@spmos/local-proxy` at `http://127.0.0.1:8765` and
 Install the current release, configure it, check the local configuration, and start the foreground process.
 
 ```bash
-npm install --global @spmos/local-proxy@0.1.3
+npm install --global @spmos/local-proxy@0.1.4
 spm setup
 spm doctor
 spm start
@@ -76,7 +76,7 @@ Keep the listener on loopback. Do not expose it as a shared gateway. Use the loc
 
 Local Proxy requests do not create hosted receipts, so they do not appear in dashboard **Token savings** or **Recent request receipts**. Use local response headers for evidence. Responses include `x-spm-local-proxy` (local proxy marker), memory/compression state, original/forwarded/recalled token estimates, and [`x-spm-continuity-state`](proxy-api.html#read-response-headers).
 
-`spm doctor` checks local configuration, not key scopes or a live request. `GET /v1/models` fails when the provider lacks model discovery. Configure models in **Settings → Providers**; see [Bring your own provider](providers.html).
+Recall runs on the bounded (`fast`) path on every turn, so the proxy never spends selector tokens. `spm doctor` checks local configuration, not key scopes or a live request. `GET /v1/models` fails when the provider lacks model discovery. Configure models in **Settings → Providers**; see [Bring your own provider](providers.html).
 
 No reduction on a short or new conversation is expected. Multiple providers need separate config homes and ports. Stop the foreground process with `Ctrl+C`; this release has no daemon manager.
 

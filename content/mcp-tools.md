@@ -67,7 +67,7 @@ Without a configured deep selector, `deep` fails closed with `DEEP_RECALL_UNAVAI
 
 `answer` is the single strongest saved line, not a rewritten summary. `evidence_refs` holds the wider supporting set, each with a short-lived read token.
 
-Every span `read` returns carries a signed `provenance` label: `user`, `assistant_proposal`, `system_constraint`, `external_observed`, `expert_advisor`, `admin`, or `derived`. The label cannot be relabelled.
+`read` returns the original text in chunks, with `content_truncated`, `chunks_total`, `chunks_returned` and `tokens_dropped` so you can see what was cut. Each saved source also carries a `source_kind` and an `origin`, set when it was saved and shown in the console's Stored Memories list; neither is rewritten afterwards.
 
 When nothing qualifies you get an explicit no-evidence result with a machine-readable reason, never an invented answer. `evidence_decision` says how well the evidence is backed; [Recall verdicts](verdicts.html) lists its fields.
 
