@@ -110,6 +110,8 @@ A reliable daily workflow is: use the correct account and namespace, recall only
 
 ## Verify
 
+Watch the same thing in the console: [Recall playground](https://app.spmos.ai/recall) — sign in with the same account.
+
 ```bash
 spm doctor
 ```

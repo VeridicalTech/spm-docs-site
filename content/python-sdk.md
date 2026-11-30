@@ -144,6 +144,8 @@ Do not commit SPM/provider keys. The SDK is not a self-hosted SPM deployment; se
 
 ## Verify
 
+Watch the same thing in the console: [Manage keys](https://app.spmos.ai/api) — sign in with the same account.
+
 Run the evidence-token check after supplying the token and `published_keys`.
 
 ```python

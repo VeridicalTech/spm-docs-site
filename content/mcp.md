@@ -73,6 +73,8 @@ Reusing a deleted `source_id` returns `409 SOURCE_ID_PURGED` until you clear mem
 
 ## Verify
 
+Watch the same thing in the console: [Connect a client](https://app.spmos.ai/api) — sign in with the same account.
+
 Run the conformance probe with your own key. It writes a canary in an isolated partition, exercises the whole tool surface, checks the verdict rules, and cleans up:
 
 ```bash

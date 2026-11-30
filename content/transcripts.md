@@ -77,6 +77,8 @@ It does not send anything the agent did not already write to disk.
 
 ## Verify
 
+Watch the same thing in the console: [Stored memories](https://app.spmos.ai/sources) — sign in with the same account.
+
 ```bash
 spm-ingest --dry-run
 ```

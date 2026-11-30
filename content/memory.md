@@ -62,6 +62,8 @@ Partition selection is not authentication. Your application must authorize parti
 
 ## Verify
 
+Watch the same thing in the console: [Stored memories](https://app.spmos.ai/sources) — sign in with the same account.
+
 Repeat `delete` for the same memory.
 
 Expected: the response returns the original deletion result.

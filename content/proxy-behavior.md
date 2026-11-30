@@ -32,6 +32,8 @@ For provider-managed Responses state, send `previous_response_id`. A large reque
 
 ## Verify
 
+Watch the same thing in the console: [Recall playground](https://app.spmos.ai/recall) — sign in with the same account.
+
 Check the response from the path you ran for a recorded memory or continuity result.
 
 ```bash

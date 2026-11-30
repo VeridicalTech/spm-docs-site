@@ -98,6 +98,8 @@ See [Provider Proxy API](proxy-api.html#handle-errors-and-check-health) for HTTP
 
 ## Verify
 
+Watch the same thing in the console: [Connect a client](https://app.spmos.ai/api) — sign in with the same account.
+
 ```bash
 curl -sS -o /dev/null -w '%{http_code}\n' https://api.spmos.ai/v2/stats
 ```

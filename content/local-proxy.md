@@ -82,6 +82,8 @@ No reduction on a short or new conversation is expected. Multiple providers need
 
 ## Verify
 
+Watch the same thing in the console: [Connect a client](https://app.spmos.ai/api) — sign in with the same account.
+
 Check that the local health endpoint responds successfully.
 
 ```bash

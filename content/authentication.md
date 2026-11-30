@@ -66,6 +66,8 @@ Memory evidence carries a signed `provenance` label; [MCP tool reference](mcp-to
 
 ## Verify
 
+Watch the same thing in the console: [Manage keys](https://app.spmos.ai/api) — sign in with the same account.
+
 ```bash
 curl -fsS -o /dev/null -w '%{http_code}\n' https://api.spmos.ai/health
 ```

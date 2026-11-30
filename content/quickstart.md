@@ -72,6 +72,8 @@ You see token savings only when older exchanges are stored as sources and left o
 
 ## Verify
 
+Watch the same thing in the console: [Connect a client](https://app.spmos.ai/api) — sign in with the same account.
+
 Run the conformance check:
 
 ```bash
