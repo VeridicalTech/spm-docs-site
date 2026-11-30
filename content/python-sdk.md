@@ -3,7 +3,7 @@ title: Python SDK
 description: Install and use the pre-release official SPM Python client and its OpenAI and Anthropic drop-in integrations.
 published: 2026-10-30
 updated: 2026-11-29
-applies_to: spm-client 0.2.1 pre-release
+applies_to: spm-client 0.2.2 pre-release
 schema: TechArticle
 mode: how-to
 ---
