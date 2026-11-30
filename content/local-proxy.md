@@ -16,7 +16,7 @@ After this page, you can run `@spmos/local-proxy` at `http://127.0.0.1:8765` and
 Install the current release, configure it, check the local configuration, and start the foreground process.
 
 ```bash
-npm install --global @spmos/local-proxy@0.1.4
+npm install --global @spmos/local-proxy@0.1.5
 spm setup
 spm doctor
 spm start
