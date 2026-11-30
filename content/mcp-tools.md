@@ -65,7 +65,7 @@ Without a configured deep selector, `deep` fails closed with `DEEP_RECALL_UNAVAI
 
 ## Result shape
 
-`answer` is the single strongest saved line, not a rewritten summary. `evidence_refs` holds the wider supporting set, each with a short-lived read token.
+`answer` is the single strongest saved line, not a rewritten summary. Each evidence ref carries a `console_url`: open it to see the source in the console (the reader still signs in). `evidence_refs` holds the wider supporting set, each with a short-lived read token.
 
 `read` returns the original text in chunks, with `content_truncated`, `chunks_total`, `chunks_returned` and `tokens_dropped` so you can see what was cut. Each saved source also carries a `source_kind` and an `origin`, set when it was saved and shown in the console's Stored Memories list; neither is rewritten afterwards.
 
