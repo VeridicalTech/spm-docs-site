@@ -2,7 +2,7 @@
 title: Data plane API
 description: Call SPM memory directly from your own service — ingest, gated recall, evidence reads, purge and audit — with an API key.
 published: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: SPM-Polaris
 mode: reference
 ---
@@ -21,11 +21,13 @@ Authorization: Bearer spm_live_...
 
 Scopes apply per endpoint:
 
-- `memory:write`: `POST /v2/ingest`, `POST /v2/documents`
-- `memory:read`: recall, source reads, audit, stats, usage, and limits
+- `memory:write`: `POST /v2/ingest`, `POST /v2/ingest/batch`, `POST /v2/documents`
+- `memory:read`: recall, source reads, stats, usage, and limits
 - `memory:read` plus `audit`: `GET /v2/purge/{purge_id}/certificate`
-- `memory:delete`: `POST /v2/purge`
-- `memory:partition`: endpoints that accept `user_partition`
+- `audit`: `GET /v2/sources`, `GET /v2/lessons`, `GET /v2/skills`, teams, artifacts, cases, `GET /v2/audit`, `GET /v2/audit/export`
+- `memory:delete`: `POST /v2/purge`, `POST /v2/partitions/{partition}/wipe`
+- `memory:partition`: endpoints that accept `user_partition` or `partition`
+- `usage`: `GET /v2/agents`, `POST /v2/agents/{actor_id}/heartbeat`, `GET /v2/events/subscriptions`
 
 Request receipts are a proxy feature. See [Provider Proxy API](proxy-api.html).
 
@@ -36,6 +38,11 @@ Request receipts are a proxy feature. See [Provider Proxy API](proxy-api.html).
 - Read evidence with `POST /v2/sources/read`, `GET /v2/sources`, or `POST /v2/sources/text`.
 - Delete with `POST /v2/purge`; fetch its certificate with `GET /v2/purge/{purge_id}/certificate`.
 - Audit with `GET /v2/audit` or `/v2/audit/export`.
+- Edit a source in place with `PATCH /v2/sources/{source_id}`; rate one with `POST /v2/feedback`.
+- Run the collaboration surfaces: `POST /v2/lessons` then `/v2/lessons/{source_id}/promote` or `/reject`; `POST /v2/skills`, `/publish`, `/apply`, `/deprecate`; `POST /v2/teams`, `/members`, `/partitions`; `POST /v2/sessions/commit` then `/v2/sessions/{summary_id}/distill`; `POST /v2/artifacts`; `GET /v2/cases/{case}/timeline`; `GET /v2/agents` and `POST /v2/agents/{actor_id}/heartbeat`.
+- Mint a narrower sub-agent token with `POST /v2/keys/delegate` (subset of your scopes, one partition, short TTL, at most three levels deep).
+- Move data with `POST /v2/export`, `POST /v2/import`, or per partition `POST /v2/partitions/{partition}/export`.
+- Subscribe to events with `POST /v2/events/subscriptions`, `/replay`, and `DELETE /v2/events/subscriptions/{identifier}`.
 - Read account data with `GET /v2/stats`, `/v2/usage`, `/v2/limits`, or `GET /v2/placement`.
 - Read provider data with `GET /v2/providers/catalog` or `POST /v2/providers/probe-models`.
 
@@ -86,9 +93,13 @@ Every recall and deletion certificate includes a `provenance_receipt`. It record
 
 Ingest accepts the source before extraction and indexing finish. Keep [`source_id`](mcp-tools.html#parameters) and poll `GET /v2/sources` until it is ready. Repeating identical text with the same `source_id` is a no-op; changed text replaces the source and reprocesses changed parts.
 
+`GET /v2/sources` reports the lifecycle `state` and the `origin` that captured the row (`proxy`, `ingest` or `mcp`); rows written before the column existed report `unknown`. `PATCH /v2/sources/{source_id}` keeps the previous body as a source version, so an edit is auditable rather than destructive.
+
 ## Separate partitions
 
-[`user_partition`](mcp-tools.html#parameters) separates end-user spaces. A source is invisible from other partitions, including the empty default partition. Another partition cannot overwrite its `source_id`.
+[`user_partition`](mcp-tools.html#parameters) separates end-user spaces. A source is invisible from other partitions, including the empty default partition. Another partition cannot overwrite its `source_id`. A partition that exists but holds nothing yet answers recall with `424 PARTITION_EMPTY`, which is a "wait for ingest" signal rather than "nothing matched"; an empty *tenant* answers `424 NO_READY_EVIDENCE`.
+
+Recall also accepts a question phrased in another language than the corpus. The cross-language restatement is additive: a second phrasing joins the first instead of replacing it, and the frozen lexical floor still decides admission.
 
 One ingest holds at most 12,000 characters. Use `/v2/documents` for longer input. A `429` response includes `retry_after_seconds`; wait that long before retrying. Traditional and simplified Chinese, and accented and unaccented Latin, compare equal.
 

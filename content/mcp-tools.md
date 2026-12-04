@@ -1,29 +1,42 @@
 ---
 title: MCP tool reference
-description: Parameters, scopes and result shape for the five SPM memory tools.
+description: Parameters, scopes and result shape for the SPM memory and collaboration tools.
 published: 2026-11-29
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: SPM-Polaris
 mode: reference
 ---
 
 # MCP tool reference
 
-After this page you can look up every parameter, scope and result field the five SPM memory tools accept at `https://api.spmos.ai/mcp`.
+After this page you can look up every parameter, scope and result field the SPM tools accept at `https://api.spmos.ai/mcp`.
 
 Connect a client first: [Connect an MCP client](mcp.html).
 
 ## Tools
 
-| Name | Type | Required | Default | Meaning |
-|---|---|---|---|---|
-| `remember` | tool | — | — | Saves one memory, idempotently. Needs `memory:write`. |
-| `status` | tool | — | — | Reports whether saved memories are ready to recall. Needs `memory:read`. |
-| `recall` | tool | — | — | Answers a question with the strongest saved evidence. Needs `memory:read`. |
-| `read` | tool | — | — | Fetches a selected span or its backing source. Needs `memory:read`. |
-| `delete` | tool | — | — | Removes one memory and everything derived from it. Needs `memory:delete`. |
+Annotations: `read` tools do not change memory; `write` tools are additive and idempotent where the parameters say so; `delete` is destructive.
+
+| Name | Kind | Meaning |
+|---|---|---|
+| `remember` | write | Saves one memory, idempotently. Needs `memory:write`. |
+| `status` | read | Reports whether saved memories are ready to recall, optionally waiting. Needs `memory:read`. |
+| `recall` | read | Answers a question with the strongest saved evidence. Needs `memory:read`. |
+| `read` | read | Fetches a selected span or its backing source. Needs `memory:read`. |
+| `delete` | delete | Removes one memory and everything derived from it. Needs `memory:delete`. |
+| `lesson_list` / `lesson_propose` / `lesson_review` | read / write | Review queue for lessons: list, propose, promote or reject. |
+| `session_commit` / `session_distill` | write | Store a summarized session, then turn it into pending lessons. |
+| `skill_list` / `skill_apply` | read | List skills and apply a published one without writing memory. |
+| `skill_create` / `skill_publish` | write | Draft and publish a skill. |
+| `team_list` / `team_create` / `team_member_add` / `team_partition_add` | read / write | Collaboration teams, their members and partitions. |
+| `agent_list` / `agent_heartbeat` | read / write | Registered agents and their liveness stamps. |
+| `artifact_add` / `case_timeline` | write / read | Attach an artifact to a case and read the case timeline. |
+| `delegate_key` | write | Mints a narrower key for a sub-agent (subset scopes, one partition, TTL). |
+| `usage` | read | Usage and allowance for the authenticated account. |
 
 The aliases `add_memory`, `search_memory` and `delete_memory` take the same parameters as `remember`, `recall` and `delete`.
+
+A delegated key can delegate again, at most three levels deep (`409 DELEGATION_TOO_DEEP` beyond that). A team-scoped key must name a partition and is confined to the team's partitions.
 
 ## Parameters
 

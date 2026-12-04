@@ -68,7 +68,7 @@ Use this sequence when a session ends:
 
 Promotion stays in SPM even when the review button lives in the harness. A rejected lesson must not return as advice. Feedback can be recorded with `POST /v2/feedback` when the harness knows whether a recalled item helped.
 
-Distillation is rule-based. It lifts summary sentences and supported `经验:` lines into pending lessons. It does not call an LLM. A harness with a better extractor can propose lessons directly with `POST /v2/lessons`.
+Distillation tries the configured extraction model first and falls back to rules: it lifts summary sentences and supported `经验:` lines into pending lessons. The response names which path ran (`proposed_by: llm` or `rules`). A harness with a better extractor can propose lessons directly with `POST /v2/lessons`.
 
 ## Handle refusals and failures
 
@@ -77,7 +77,9 @@ Treat a refusal as a useful result, not as a missing string to fill with model g
 Handle the two common transport failures separately:
 
 - `424 NO_READY_EVIDENCE` means extraction has not produced ready evidence. Back off and retry, or tell the user that the fact is not known yet.
+- `424 PARTITION_EMPTY` means the partition exists but holds nothing yet. It is a "wait for the first ingest" signal, not "nothing matched"; retrying the same question later is correct.
 - `401 AUTH_INVALID` means the key expired or the token was replayed. Mint a new reusable key. Do not retry the same token bytes.
+- `403 SCOPE_NOT_HELD` on a delegated key means you asked for a scope the parent token never had; `403 TEAM_NOT_MEMBER` and `403 TEAM_ROLE_DENIED` come from team-scoped delegation. `409 DELEGATION_TOO_DEEP` caps a chain at three levels.
 
 A successful connection or tool listing does not prove the bridge works. Run a complete commit, distill, promote, recall, read, delegate, and purge path against a local stack before wiring the harness. The local stack is described in [Self-host SPM Personal](self-host.html). Keep the acceptance data in a throwaway partition.
 
