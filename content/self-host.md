@@ -15,6 +15,8 @@ Use SPM Personal when you want a local memory service for one owner or project. 
 
 The Personal edition includes local ingest, extraction, recall, purge, export/import, and a stdio MCP adapter. It also includes a small local page for remembering, recalling, forgetting, and listing sources. The page is at `/local`; it has no login because the service binds to `127.0.0.1`.
 
+The same local API also carries the owner-control and hand-off surfaces: correcting a source with its history, feedback, lessons, session commit and distillation, skills, teams, presence, case artifacts and timelines, and delegated keys confined to a team partition. [Correct, rate and promote memory](memory-lifecycle.html) and [Teams, presence and hand-off](teams.html) walk through them; the `personal_acceptance.sh` script exercises every one before a release is published.
+
 Embeddings use the local ONNX `bge-small-zh-v1.5` model. The model has 512 dimensions and an MIT license. It is baked into the Personal embedding image, so extraction does not call a hosted model. You can choose the hash backend when image size matters more than recall quality, but that trades quality for size.
 
 ## Install and start
