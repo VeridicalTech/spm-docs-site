@@ -15,6 +15,9 @@ CONTENT = ROOT / "content"
 DIST = ROOT / "dist"
 SITE_URL = "https://docs.spmos.ai"
 
+sys.path.insert(0, str(ROOT))
+from build import FAQ_SECTION  # noqa: E402
+
 
 def fail(message: str) -> None:
     print(f"FAIL {message}")
@@ -109,7 +112,7 @@ def main() -> None:
                 )
             require(len(faq_pages) == 1, "faq.html: expected one FAQPage schema")
             questions = faq_pages[0].get("mainEntity", [])
-            heading_count = len(re.findall(r"<h3\b", document, re.IGNORECASE))
+            heading_count = len(list(FAQ_SECTION.finditer(document)))
             require(
                 len(questions) == heading_count,
                 "faq.html: visible questions and FAQPage entries differ",

@@ -45,7 +45,7 @@ List teams with `GET /v2/teams`. Add a member with `POST /v2/teams/{team_id}/mem
 
 The supported roles are `owner`, `member`, `reviewer`, and `observer`. Team creation, listing, and membership changes use the `audit` scope.
 
-Membership is used in one place: only a non-observer member may mint a team-scoped key, and that key is confined to the team's registered partitions. Membership still does not assign cases, and there is no team UI.
+Membership is used in one place: only a non-observer member may mint a team-scoped key, and that key is confined to the team's registered partitions. Membership still does not assign cases.
 
 ## Confine a key to the team
 
@@ -63,9 +63,9 @@ Then mint a key with `team_id`:
 
 The caller must be a member and not an observer (`403 TEAM_NOT_MEMBER` or
 `TEAM_ROLE_DENIED`). The token carries the team and its partitions; using a
-partition outside that list, or omitting the partition, returns 403. A team
-with no registered partitions cannot issue a key (`409
-TEAM_HAS_NO_PARTITIONS`).
+partition outside that list returns 403 `PARTITION_NOT_IN_TEAM`. If you omit
+the partition, the team's first registered partition is used. A team with no
+registered partitions cannot issue a key (`409 TEAM_HAS_NO_PARTITIONS`).
 
 ## Publish agent presence
 
@@ -128,8 +128,8 @@ The agent card at `GET /.well-known/agent-card.json` advertises the agent name, 
 
 ## Limits to plan for
 
-- Team membership does not affect authorization yet.
-- SPM has no server-side assignment flow or team UI.
+- Team membership gates team-scoped keys and their partitions, but assigns no work.
+- SPM has no server-side assignment flow. The console can create teams, add members and register partitions; it does not hand out tasks.
 - Presence is local to one API process and becomes stale after 120 seconds.
 - A delegate can use only scopes already held by its caller.
 - Partition binding does not replace your application's end-user authorization.

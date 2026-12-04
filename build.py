@@ -88,7 +88,7 @@ INTERNAL_HTML_LINK = re.compile(
     r'href="(?P<slug>[a-z0-9-]+)\.html(?P<suffix>(?:[?#][^"]*)?)"'
 )
 FAQ_SECTION = re.compile(
-    r"<h3(?:\s+[^>]*)?>(?P<question>.*?)</h3>\s*<p>(?P<answer>.*?)</p>",
+    r"<h([23])(?:\s+[^>]*)?>(?P<question>.*?)</h\1>\s*<p>(?P<answer>.*?)</p>",
     re.IGNORECASE | re.DOTALL,
 )
 
