@@ -62,6 +62,8 @@ curl -sS https://api.spmos.ai/v2/recall \
   -d '{"query":"When is the staging deploy window?","top_k":3}'
 ```
 
+`POST /v2/ingest` also takes an optional `origin` (`proxy`, `ingest` or `mcp`). Without it the call is recorded as `ingest`; a client that sits in front of a provider declares `proxy` so the source list tells the two apart.
+
 A supported recall returns an answer and `evidence_refs`. Otherwise, it returns `UNKNOWN` and a `gate_reason`. See [Recall verdicts](verdicts.html).
 
 ## Read evidence
@@ -93,7 +95,7 @@ Every recall and deletion certificate includes a `provenance_receipt`. It record
 
 Ingest accepts the source before extraction and indexing finish. Keep [`source_id`](mcp-tools.html#parameters) and poll `GET /v2/sources` until it is ready. Repeating identical text with the same `source_id` is a no-op; changed text replaces the source and reprocesses changed parts.
 
-`GET /v2/sources` reports the lifecycle `state` and the `origin` that captured the row (`proxy`, `ingest` or `mcp`); rows written before the column existed report `unknown`. `PATCH /v2/sources/{source_id}` keeps the previous body as a source version, so an edit is auditable rather than destructive.
+`GET /v2/sources` reports the lifecycle `state` and the `origin` that captured the row (`proxy`, `ingest` or `mcp`); the field is empty on rows written before the column existed, and the console shows those as "unknown" rather than guessing a channel. `PATCH /v2/sources/{source_id}` keeps the previous body as a source version, so an edit is auditable rather than destructive.
 
 ## Separate partitions
 
