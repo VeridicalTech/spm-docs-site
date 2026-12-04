@@ -109,7 +109,7 @@ def main() -> None:
                 )
             require(len(faq_pages) == 1, "faq.html: expected one FAQPage schema")
             questions = faq_pages[0].get("mainEntity", [])
-            heading_count = len(re.findall(r"<h2\b", document, re.IGNORECASE))
+            heading_count = len(re.findall(r"<h3\b", document, re.IGNORECASE))
             require(
                 len(questions) == heading_count,
                 "faq.html: visible questions and FAQPage entries differ",

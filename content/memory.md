@@ -2,8 +2,9 @@
 title: Understand your memory
 description: How SPM writes, retrieves, admits, reads, and deletes memory with provenance, evidence gates, scopes, and verifiable lifecycle controls.
 published: 2026-08-19
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: SPM-Polaris
+mode: explanation
 ---
 
 # Understand your memory
@@ -59,6 +60,10 @@ A [namespace](architecture.html#understand-memory-and-compression) scopes stored
 For several end users, use a stable [`user_partition`](mcp-tools.html#parameters) with one SPM key. The key needs `memory:partition`; it travels through `remember`, `recall`, and `read`. MCP `status` and `delete` do not accept `user_partition`; use source IDs instead.
 
 Partition selection is not authentication. Your application must authorize partition and source-ID access and protect its application key. An omitted partition uses the tenant’s default space, where the tenant is the account boundary. Use opaque stable IDs such as application user UUIDs, not secrets or mutable display names.
+
+## Correct, rate, and promote memory
+
+A source can be edited in place while its previous text remains available as a version. Feedback can be attached to a source. Lessons move through `pending`, `verified`, and `rejected` states; a session can be committed as a summary plus turns and then distilled into pending lessons. Use [Correct, rate and promote memory](memory-lifecycle.html) for the owner-control workflow.
 
 ## Verify
 

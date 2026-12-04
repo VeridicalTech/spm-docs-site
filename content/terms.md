@@ -4,6 +4,7 @@ description: Terms governing access to SPMOS.ai and SPM services, including acco
 published: 2026-08-20
 updated: 2026-08-22
 applies_to: SPM services
+mode: reference
 schema: WebPage
 ---
 

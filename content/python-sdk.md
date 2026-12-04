@@ -2,7 +2,7 @@
 title: Python SDK
 description: Install and use the pre-release official SPM Python client and its OpenAI and Anthropic drop-in integrations.
 published: 2026-10-30
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: spm-client 0.2.2 pre-release
 schema: TechArticle
 mode: how-to
@@ -141,6 +141,10 @@ python -m pytest client_tests -q
 ```
 
 Do not commit SPM/provider keys. The SDK is not a self-hosted SPM deployment; see [integration boundaries](integrations.html).
+
+## Lifecycle events and exports
+
+The client also exposes exports, receipts, lifecycle events, and evidence verification. Event deliveries use signed payloads; verify the signature before applying a source, lesson, session, or purge update. The TypeScript client and LangChain adapter are source-only for now; see [TypeScript client](typescript-sdk.html) and [LangChain adapter](langchain.html).
 
 ## Verify
 

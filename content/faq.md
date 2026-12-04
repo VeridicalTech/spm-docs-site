@@ -2,8 +2,9 @@
 title: FAQ
 description: Answers about SPM hosting, Local Proxy, MCP, provider billing, memory refusal, evidence, compression, privacy, deletion, and availability.
 published: 2026-08-19
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: SPM-Polaris
+mode: reference
 schema: FAQPage
 ---
 
@@ -112,6 +113,20 @@ spm doctor
 ```
 
 Expected: `pass`.
+
+## Owner control and OAuth
+
+### Can I correct a saved source?
+
+Yes. Edit it in place while keeping the previous text as a version, attach feedback, and review lessons through pending, verified, and rejected states. A session can be committed and then distilled into pending lessons. See [memory lifecycle](memory-lifecycle.html).
+
+### Can an MCP client use OAuth?
+
+Yes. MCP OAuth uses authorization-code exchange with PKCE S256. Dynamic registration, endpoint discovery, JWS acceptance, and the one-hour reusable bearer token are documented in [Authentication](authentication.html#oauth-for-mcp-clients). The API-key fallback remains available.
+
+### What are delegated keys?
+
+A delegated key is reusable, has a narrower scope, expires in 60–86,400 seconds, and has depth 1–3. It can be confined to a team and cannot cross that team's partitions. A team-scoped key requires a non-observer member; membership alone is not authorization.
 
 ## Next
 

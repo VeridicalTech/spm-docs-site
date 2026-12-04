@@ -2,13 +2,26 @@
 title: Changelog
 description: Dated public changes to SPM interfaces, behavior, and supported integration boundaries.
 published: 2026-08-19
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: SPM public releases
+mode: reference
 ---
 
 # Changelog
 
 After this page you can look up dated changes to `https://api.spmos.ai` and the console. Historical entries describe the behavior announced at the time, not a current performance guarantee.
+
+## 2026-12-04 — Owner control, hand-off, and self-host
+
+- **Memory is now correctable and rateable.** Sources can be edited in place with previous versions retained, feedback can be attached, and lessons move through pending, verified, and rejected states. Sessions can be committed as summaries plus turns and distilled into pending lessons. See [Memory lifecycle](memory-lifecycle.html).
+- **Teams and hand-off have first-class records.** Membership, presence heartbeats, artifacts, case timelines, agent cards, and reusable delegate keys are documented. Team-scoped keys are confined to team partitions and require a non-observer member.
+- **MCP owner-control tools are available.** `lesson_*`, `session_*`, `skill_*`, `team_*`, `artifact_add`, `case_timeline`, `delegate_key`, `agent_heartbeat`, `agent_list`, and `usage` join the five memory tools. They use the same scope model.
+- **Skills render inputs.** `POST /v2/skills/{id}/apply` fills `{{slot}}` values and returns `422` when a required slot is missing.
+- **OAuth for MCP uses RFC 8414 discovery, dynamic registration, authorization code, and PKCE S256.** JWS acceptance and the one-hour reusable bearer token are documented. The token works on `/mcp` and `/v2`.
+- **Recall metering is explicit.** Free plans stop at the monthly allowance with `429 RECALL_LIMIT_EXCEEDED`; paid plans accrue overage. `/v2/usage` reports the count.
+- **The evidence connector and lifecycle webhooks are documented.** Connector reads require a read token while `/verify` remains open for auditors. Webhooks use HMAC signatures and replay handling.
+- **Self-hosting and harness bridges are documented.** SPM Personal runs without a control plane, and OpenViking and CowAgent adapters use the same API.
+- **TypeScript and LangChain adapters are documented as source-only.**
 
 ## 2026-11-29
 

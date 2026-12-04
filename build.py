@@ -52,10 +52,18 @@ PAGES = [
     ("integrations", "Start", "Choose an integration"),
     ("authentication", "Start", "Authentication & API keys"),
     ("plans", "Start", "Plans & quotas"),
+    ("self-host", "Start", "Self-host SPM Personal"),
     ("memory", "Guides", "Your memory"),
+    ("memory-lifecycle", "Guides", "Correct, rate and promote memory"),
+    ("teams", "Guides", "Teams, presence and hand-off"),
     ("mcp", "Guides", "MCP server"),
     ("mcp-tools", "Guides", "MCP tool reference"),
     ("python-sdk", "Guides", "Python SDK"),
+    ("typescript-sdk", "Guides", "TypeScript client"),
+    ("langchain", "Guides", "LangChain adapter"),
+    ("connector", "Guides", "Evidence connector"),
+    ("events", "Guides", "Lifecycle webhooks"),
+    ("harnesses", "Guides", "Personal-agent harnesses"),
     ("verdicts", "Guides", "Recall verdicts"),
     ("data-plane", "Guides", "Data plane API"),
     ("transcripts", "Guides", "Capture local transcripts"),
@@ -65,8 +73,8 @@ PAGES = [
     ("proxy-behavior", "Guides", "Proxy behavior & safety"),
     ("best-practices", "Guides", "Best practices"),
     ("architecture", "Reference", "How SPM works"),
-        ("security", "Reference", "Security"),
-            ("faq", "Reference", "FAQ"),
+    ("security", "Reference", "Security"),
+    ("faq", "Reference", "FAQ"),
     ("changelog", "Reference", "Changelog"),
     ("privacy", "Legal", "Privacy Policy"),
     ("terms", "Legal", "Terms of Service"),
@@ -80,7 +88,7 @@ INTERNAL_HTML_LINK = re.compile(
     r'href="(?P<slug>[a-z0-9-]+)\.html(?P<suffix>(?:[?#][^"]*)?)"'
 )
 FAQ_SECTION = re.compile(
-    r"<h2(?:\s+[^>]*)?>(?P<question>.*?)</h2>\s*<p>(?P<answer>.*?)</p>",
+    r"<h3(?:\s+[^>]*)?>(?P<question>.*?)</h3>\s*<p>(?P<answer>.*?)</p>",
     re.IGNORECASE | re.DOTALL,
 )
 

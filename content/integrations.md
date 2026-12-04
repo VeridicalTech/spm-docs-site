@@ -2,7 +2,7 @@
 title: Choose an integration
 description: Compare SPM-Polaris Hosted Provider Proxy, Local Proxy, and MCP by credential custody, model traffic, memory data, receipts, and operating responsibility.
 published: 2026-08-22
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: SPM-Polaris
 mode: explanation
 ---
@@ -52,6 +52,14 @@ The repository is proprietary. PyPI release approval is pending, so do not docum
 ## Choose by boundary
 
 Match the path to credential custody, routing, data processing, observability, and runtime ownership. A local provider credential does not make the system local.
+
+## Connector, harness, and self-host paths
+
+Use the [Evidence connector](connector.html) when a feed or webhook should become governed memory. It maps vendor records to observations, uses separate write and read keys, builds HMAC-signed evidence packs, and keeps purge authority with the operator. Stored packs, evidence fragments, and task records require the connector read token; `/verify` remains open for auditors.
+
+Use [Personal-agent harnesses](harnesses.html) when another application owns channels, scheduling, planning, tools, and the memory UI. OpenViking message parts and CowAgent plugin events have bridge adapters that call the same SPM API. SPM supplies durable storage and evidence gates, but does not run the agent or schedule it.
+
+Use [Self-host SPM Personal](self-host.html) when you need to run the deployment and storage boundary yourself. SPM Personal runs without a control plane; you own persistence, upgrades, backups, network security, and recovery.
 
 ## Next
 

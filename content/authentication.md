@@ -3,7 +3,7 @@ title: Create and scope an API key
 description: Create and protect SPM API keys, choose least-privilege memory scopes, and configure authentication for hosted proxy and MCP clients.
 mode: how-to
 published: 2026-08-19
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: SPM-Polaris
 ---
 
@@ -63,6 +63,18 @@ A non-empty partition needs `memory:partition` plus the normal read or write sco
 ## 6. Read provenance
 
 Memory evidence carries a signed `provenance` label; [MCP tool reference](mcp-tools.html#result-shape) lists the values. A credential issued before the claim reports `unknown` rather than guessing.
+
+## OAuth for MCP clients
+
+MCP clients that support OAuth can use the authorization-code flow with PKCE S256. Discover the authorization server at `/.well-known/oauth-authorization-server` and the protected resource at `/.well-known/oauth-protected-resource/mcp`. Dynamic registration is available at `/oauth/register` for public clients with up to eight redirect URIs.
+
+Start authorization at `/oauth/authorize` with an exact registered redirect URI, state, requested scopes, and a PKCE S256 challenge. SPM shows a page where the user pastes an existing API key; the client does not receive that key. Exchange the 60-second code at `/oauth/token` with the same redirect URI and verifier. The reusable bearer token lasts one hour, works on `/mcp` and `/v2`, and cannot have scopes broader than the authorizing key.
+
+## Token lifetime and account boundaries
+
+A reusable key token carries the `key: true` claim and can be presented on every call. Request tokens remain single-use and replay detection returns `AUTH_INVALID`. A delegated key is reusable within its TTL. Revoking a key removes it from the console list and immediately stops authentication.
+
+OAuth does not grant a console session or provider keys. Console sign-in supports email, a unique username, Google, or GitHub; it does not request Gmail, Drive, Contacts, or Calendar access.
 
 ## Verify
 

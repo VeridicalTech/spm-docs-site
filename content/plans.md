@@ -2,8 +2,9 @@
 title: Plans & quotas
 description: SPM memory-plan allowances, request and storage limits, billing boundaries, provider charges, and no-automatic-overage behavior.
 published: 2026-08-19
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: SPM-Polaris
+mode: reference
 ---
 
 # Plans & quotas
@@ -50,6 +51,10 @@ If checkout or plan changes are disabled, no billing mutation is attempted. Cont
 ## Count memory writes
 
 One stored memory source counts as a write, whether it comes from the MCP `remember` tool, the console, or automatic capture from proxied conversations. Recalls, reads, receipts, and status checks are requests, not writes.
+
+## Recall metering
+
+Free includes 1,000 recalls per month. After that allowance, the next recall returns `429 RECALL_LIMIT_EXCEEDED` until the period resets. Starter and Growth include 5,000 and 50,000 recalls; calls above those allowances succeed and accrue $2 per 1,000 recalls at period end. `/v2/usage` reports `recalls_used_this_month`, `recalls_included_monthly`, and `recall_hard_cap`. Counts are per tenant per UTC day and summed over the calendar month.
 
 ## Next
 

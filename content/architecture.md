@@ -4,6 +4,7 @@ description: Architecture of SPM-Polaris across hosted memory, provider traffic,
 published: 2026-08-19
 updated: 2026-11-29
 applies_to: SPM-Polaris
+mode: reference
 ---
 
 # How SPM works

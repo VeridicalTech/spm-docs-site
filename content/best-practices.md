@@ -2,7 +2,7 @@
 title: Apply SPM memory practices
 description: Practical guidance for reliable, useful, and safe SPM memory, including how to phrase recall questions.
 published: 2026-09-04
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: SPM-Polaris
 mode: how-to
 ---
@@ -107,6 +107,12 @@ Test that a user can see their own memory, another user cannot see it, and an un
 Keep a private test set with answerable questions, unsupported questions, wrong-attribute questions, changed or deleted facts, and multi-premise questions. Track useful evidence, safe `UNKNOWN` responses, unsupported evidence, cross-user leakage, latency, provider token cost, and the complete recall-then-read flow. A system that invents support is worse than one that honestly says `UNKNOWN`.
 
 A reliable daily workflow is: use the correct account and namespace, recall only what matters, accept unsupported results, read for exact wording, remember durable decisions, delete accidental sources, and inspect receipts when cost or latency changes.
+
+## Correct and review memory
+
+Use the owner-control surfaces when a fact changes. Edit a source in place while keeping its previous text as a version, attach feedback to the source, and review lessons through `pending`, `verified`, and `rejected` states. Commit a session as a summary plus turns before distilling it into pending lessons. Keep the original evidence and verify a lesson before treating it as durable memory.
+
+For long-running agents, use reusable delegated keys only with the narrowest scopes, a short TTL, depth no greater than 3, and team confinement when shared partitions are involved. Membership alone does not grant authorization.
 
 ## Verify
 

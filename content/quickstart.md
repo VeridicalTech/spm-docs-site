@@ -2,7 +2,7 @@
 title: Connect your agent to SPM memory
 description: Save and recall a fact through the SPM Hosted Provider Proxy.
 published: 2026-08-19
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: SPM-Polaris
 mode: tutorial
 ---
@@ -83,6 +83,10 @@ python3 mcp-conformance.py
 ```
 
 Expected: the command exits with status `0` after the round trip, verdict checks, and cleanup pass.
+
+## MCP memory-only round trip
+
+If you want memory without changing your model provider, connect the hosted MCP endpoint with an API key scoped to `memory:write`, `memory:read`, and `memory:delete`. Call `remember`, wait for `status`, call `recall` with one focused question, call `read` with the returned token when exact text matters, and delete the test source. A deleted source ID cannot be reused until memory is cleared.
 
 ## Next
 

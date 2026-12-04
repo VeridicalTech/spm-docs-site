@@ -2,8 +2,9 @@
 title: SPM Documentation
 description: Official documentation for SPM and SPM-Polaris, including Hosted Provider Proxy, Local Proxy, MCP, governed memory, evidence, and operations.
 published: 2026-08-19
-updated: 2026-11-29
+updated: 2026-12-04
 applies_to: SPM-Polaris
+mode: overview
 schema: WebPage
 ---
 
@@ -32,6 +33,14 @@ SPM — StellarPath Memory Operating System — gives your agent memory that sur
 You keep your own model provider. SPM sits beside it, not in front of your choice of model.
 
 SPMOS.ai is the official site and canonical public source for SPMOS. The current production product is SPM-Polaris.
+
+## Owner control and operating paths
+
+You can correct sources, keep versions, attach feedback, review lessons, commit and distill sessions, and apply reusable skills. Teams add membership, partitions, presence, artifacts, timelines, and delegated keys. See [memory lifecycle](memory-lifecycle.html) and [teams](teams.html).
+
+The [Evidence connector](connector.html) maps vendor records and builds HMAC-signed evidence packs. [Lifecycle webhooks](events.html) deliver signed events with replay handling. [Personal-agent harnesses](harnesses.html) include OpenViking and CowAgent bridge recipes. [Self-host SPM Personal](self-host.html) runs without a control plane.
+
+TypeScript and LangChain adapters are source-only for now. Python is pre-release on PyPI. Free recall has a hard monthly cap; paid overage is metered. See [Plans & quotas](plans.html).
 
 ## Next
 
