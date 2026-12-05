@@ -2,7 +2,7 @@
 title: Security
 description: Security boundaries for SPM as implemented by SPM-Polaris, including tenant isolation, credential custody, memory admission, provider forwarding, deletion evidence, and shared responsibilities.
 published: 2026-08-22
-updated: 2026-11-29
+updated: 2026-12-05
 applies_to: SPM-Polaris
 mode: explanation
 ---
@@ -15,6 +15,9 @@ After this page you can check how `https://api.spmos.ai` protects keys, memory, 
 
 - **Your account:** SPM checks API keys, scopes, [`tenant`](architecture.html#understand-memory-and-compression), [`namespace`](architecture.html#understand-memory-and-compression), and [`memory generation`](architecture.html#understand-memory-and-compression). Protect and rotate your keys.
 - **Your memory:** Recall checks access, source state, and provenance before using evidence. If nothing is admissible, SPM returns an empty, `UNKNOWN`, or refused result instead of using another tenant's data.
+- **Password recovery:** the reset mail carries a single-use token and points at the app, not at the provider's verify URL, so an inbox scanner that opens it does not consume it. The page confirms first and spends the token only on that click. Sign-up codes are six digits.
+- **OAuth tokens:** an access token is bound to the authorizing key and stops working as soon as that key is revoked, before its own one-hour expiry. A capability token longer than 24 hours is rejected.
+- **Abuse limits:** `/v2` admits 120 requests per minute per client IP before authentication, OAuth endpoints 60, and recovery 30. A limited caller gets `429` with `Retry-After`; the plan quota is enforced separately.
 
 Review [integration choices](integrations.html) and [provider custody](providers.html) before choosing a boundary.
 

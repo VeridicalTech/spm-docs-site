@@ -2,7 +2,7 @@
 title: FAQ
 description: Answers about SPM hosting, Local Proxy, MCP, provider billing, memory refusal, evidence, compression, privacy, deletion, and availability.
 published: 2026-08-19
-updated: 2026-12-04
+updated: 2026-12-05
 applies_to: SPM-Polaris
 mode: reference
 schema: FAQPage
@@ -123,6 +123,14 @@ Yes. Edit it in place while keeping the previous text as a version, attach feedb
 ### Can an MCP client use OAuth?
 
 Yes. MCP OAuth uses authorization-code exchange with PKCE S256. Dynamic registration, endpoint discovery, JWS acceptance, and the one-hour reusable bearer token are documented in [Authentication](authentication.html#oauth-for-mcp-clients). The API-key fallback remains available.
+
+### How do I recover a forgotten password?
+
+Use **Forgot password?** on the sign-in page. The mail links to `app.spmos.ai`, the page asks you to continue, and only that click spends the token. A scanner that prefetches the link therefore cannot invalidate it. A second request inside 60 seconds is folded into the first. Links work in another browser or on a phone. Sign-up verification uses a six-digit code you can type instead of opening the link.
+
+### Are there rate limits on sign-in and recovery?
+
+Yes, per client IP: 120 requests a minute on `/v2`, 60 on the OAuth endpoints, and 30 on `/v2/auth/recovery`. The answer is `429` with `Retry-After`. Plan recall and write quotas are separate.
 
 ### What are delegated keys?
 

@@ -53,7 +53,7 @@ Claude Code and generic MCP JSON use this configuration:
 }
 ```
 
-Restart the client after adding a server. A 401 `invalid_token` means the server was reached and the key was missing, malformed, expired, revoked, or from another environment.
+Restart the client after adding a server. A 401 `invalid_token` means the server was reached and the key was missing, malformed, expired, revoked, or from another environment. A 429 means the edge or the plan allowance is full; honor `Retry-After`. An OAuth token stops working when its authorizing key is revoked.
 
 The MCP service is memory-only: it does not proxy model requests and needs no provider key. `/health`, `/livez` and `/readyz` are unauthenticated; the endpoint itself is not.
 

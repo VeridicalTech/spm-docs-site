@@ -3,7 +3,7 @@ title: Create and scope an API key
 description: Create and protect SPM API keys, choose least-privilege memory scopes, and configure authentication for hosted proxy and MCP clients.
 mode: how-to
 published: 2026-08-19
-updated: 2026-12-04
+updated: 2026-12-05
 applies_to: SPM-Polaris
 ---
 
@@ -46,6 +46,8 @@ Give each agent its own API key. The key limits which memory actions it can use;
 
 Create one key per agent or environment. Revoke and rotate a key if you suspect exposure. Never commit a key: a committed `spm_live` key remains usable until revoked. SPM does not log keys, and receipts contain no key material.
 
+An OAuth access token is bound to the key that authorized it. Revoking the key stops the key and every token it issued, before the token's own expiry. A malformed bearer value returns `401` with `AUTH_INVALID` rather than a server error.
+
 Console sign-in is separate. A leaked agent key cannot open the console, and a console session cannot retrieve provider secrets.
 
 ## 4. Configure Local Proxy
@@ -75,6 +77,38 @@ Start authorization at `/oauth/authorize` with an exact registered redirect URI,
 A reusable key token carries the `key: true` claim and can be presented on every call. Request tokens remain single-use and replay detection returns `AUTH_INVALID`. A delegated key is reusable within its TTL. Revoking a key removes it from the console list and immediately stops authentication.
 
 OAuth does not grant a console session or provider keys. Console sign-in supports email, a unique username, Google, or GitHub; it does not request Gmail, Drive, Contacts, or Calendar access.
+
+## Sign-in and password recovery
+
+Console sign-in is at `https://app.spmos.ai/auth`. Email sign-up sends a six-digit code; enter it on the verification screen. The same mail also carries a link, and either path verifies the address.
+
+For a forgotten password, request a reset with the console form or directly:
+
+```bash
+curl -fsS -X POST https://api.spmos.ai/v2/auth/recovery \
+  -H 'content-type: application/json' \
+  -d '{"email":"you@example.com"}'
+```
+
+The endpoint answers `200` whether or not the address has an account. A repeated request for the same address within 60 seconds is collapsed into the first. A `400` means the address is malformed, `429` means the per-IP window is full and the response carries `Retry-After`.
+
+The mail links straight to the app with a single-use token. The page first asks you to continue, then spends the token and shows the form, so a mail scanner that opens the link only fetches static HTML and cannot burn it. Links opened on another device still work; a signed-in browser is not bounced away. Once the new password is saved, earlier sessions for the account are signed out.
+
+If the API is unreachable the console falls back to the provider's own send, which uses the same inbox but an older link shape. Prefer the newest mail and enter the password on the page the link opens.
+
+## Rate limits at the edge
+
+Three per-IP windows run before authentication:
+
+| Surface | Limit |
+|---|---|
+| Any `/v2` request | 120 per minute |
+| `/oauth/*` endpoints | 60 per minute |
+| `/v2/auth/recovery` | 30 per minute |
+
+Over the window returns `429` with `Retry-After` and `X-RateLimit-Limit`. Plan recall and write quotas are separate and described in [Plans](plans.html).
+
+Cross-origin browser calls are allowed only for origins the operator lists in `SPM_ALLOWED_ORIGINS`; those responses carry `Access-Control-Allow-Origin` and allow credentials. Calls from a server are unaffected.
 
 ## Verify
 

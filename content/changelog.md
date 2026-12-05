@@ -2,7 +2,7 @@
 title: Changelog
 description: Dated public changes to SPM interfaces, behavior, and supported integration boundaries.
 published: 2026-08-19
-updated: 2026-12-04
+updated: 2026-12-05
 applies_to: SPM public releases
 mode: reference
 ---
@@ -10,6 +10,15 @@ mode: reference
 # Changelog
 
 After this page you can look up dated changes to `https://api.spmos.ai` and the console. Historical entries describe the behavior announced at the time, not a current performance guarantee.
+
+## 2026-12-05 — Recovery links that survive scanners, and edge limits
+
+- **Reset mail is sent by the API with an app link.** `POST /v2/auth/recovery` answers uniformly, collapses repeats inside 60 seconds, and the console falls back to the provider send when the API is unreachable. See [Authentication](authentication.html#sign-in-and-password-recovery).
+- **The reset page confirms before spending the token,** and survives links opened in another browser or while signed in. Mail scanners no longer leave the human with an expired link.
+- **Six-digit sign-up codes** are the primary verification path; the link remains available.
+- **Edge rate limits** apply before authentication: 120/min on `/v2`, 60/min on OAuth, 30/min on recovery, answered with `429` and `Retry-After`. Plan quotas are unchanged.
+- **CORS is explicit.** Browser calls are allowed only for origins in `SPM_ALLOWED_ORIGINS`, with credentials.
+- **OAuth tokens are key-bound.** Revoking the authorizing key kills its outstanding tokens, and a malformed bearer value is a `401` rather than a server error.
 
 ## 2026-12-04 — Owner control, hand-off, and self-host
 
