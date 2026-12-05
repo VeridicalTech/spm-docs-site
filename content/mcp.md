@@ -2,7 +2,7 @@
 title: Connect an MCP client
 description: Connect an MCP client to SPM memory tools for governed remember, recall, read, delete, and status operations.
 published: 2026-08-19
-updated: 2026-12-04
+updated: 2026-12-05
 applies_to: SPM-Polaris
 mode: how-to
 ---
@@ -103,7 +103,7 @@ Partitions are isolated inside the tenant, the account boundary, and a read toke
 
 ## Owner control and hand-off tools
 
-The same MCP server also exposes owner-control and hand-off tools. `lesson_list`, `lesson_propose`, and `lesson_review` manage pending, verified, and rejected lessons. `session_commit` archives a summary and turns, and `session_distill` proposes lessons with a reported extractor. `skill_list`, `skill_apply`, `skill_create`, and `skill_publish` manage reusable instructions; `skill_apply` fills `{{slot}}` inputs and returns `422` when a required slot is missing.
+The same MCP server also exposes owner-control and hand-off tools. `lesson_list`, `lesson_propose`, and `lesson_review` manage pending, verified, and rejected lessons. `session_commit` archives a summary and turns, and `session_distill` proposes lessons with a reported extractor. `skill_list`, `skill_apply`, `skill_create`, and `skill_publish` manage reusable instructions; `skill_apply` fills `{{slot}}` inputs and returns `422` when a required slot is missing. `team_list`, `team_create`, `team_member_add`, `team_partition_add` and `team_delete` manage team records, and `delegate_key` mints a narrower sub-agent key from a subset of your scopes.
 
 Teams, presence, artifacts, timelines, and narrower delegation use `team_*`, `agent_heartbeat`, `agent_list`, `artifact_add`, `case_timeline`, and `delegate_key`. A delegated key is reusable, has a 60–86,400 second TTL, depth 1–3, and can be confined to a team. Its scopes are a subset of the caller's scopes. Team-scoped keys require a non-observer member and stay within that team's partitions. `usage` reports recall usage.
 

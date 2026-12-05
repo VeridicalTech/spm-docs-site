@@ -2,7 +2,7 @@
 title: MCP tool reference
 description: Parameters, scopes and result shape for the SPM memory and collaboration tools.
 published: 2026-11-29
-updated: 2026-12-04
+updated: 2026-12-05
 applies_to: SPM-Polaris
 mode: reference
 ---
@@ -25,13 +25,13 @@ Annotations: `read` tools do not change memory; `write` tools are additive and i
 | `read` | read | Fetches a selected span or its backing source. Needs `memory:read`. |
 | `delete` | delete | Removes one memory and everything derived from it. Needs `memory:delete`. |
 | `lesson_list` / `lesson_propose` / `lesson_review` | read / write | Review queue for lessons: list, propose, promote or reject. |
-| `session_commit` / `session_distill` | write | Store a summarized session, then turn it into pending lessons. |
+| `session_commit` / `session_distill` | write | Store a summarized session, then turn it into pending lessons. `session_commit` answers `turns_ingested`, `turns_failed` and a `failures` list of `{index, code}` for turns it refused. |
 | `skill_list` / `skill_apply` | read | List skills and apply a published one without writing memory. |
 | `skill_create` / `skill_publish` | write | Draft and publish a skill. |
-| `team_list` / `team_create` / `team_member_add` / `team_partition_add` | read / write | Collaboration teams, their members and partitions. |
+| `team_list` / `team_create` / `team_member_add` / `team_partition_add` / `team_delete` | read / write / delete | Collaboration teams, their members and partitions; `team_delete` drops the team record, never memory. |
 | `agent_list` / `agent_heartbeat` | read / write | Registered agents and their liveness stamps. |
 | `artifact_add` / `case_timeline` | write / read | Attach an artifact to a case and read the case timeline. |
-| `delegate_key` | write | Mints a narrower key for a sub-agent (subset scopes, one partition, TTL). |
+| `delegate_key` | write | Mints a narrower key for a sub-agent (subset scopes, one partition, TTL). Scopes may be written as `memory:*`, as the tool names `read`/`remember`/`delete`, or as the API names `recall`/`ingest`/`purge`. |
 | `usage` | read | Usage and allowance for the authenticated account. |
 
 The aliases `add_memory`, `search_memory` and `delete_memory` take the same parameters as `remember`, `recall` and `delete`.
