@@ -18,7 +18,8 @@ After this page you can look up dated changes to `https://api.spmos.ai` and the 
 - **Six-digit sign-up codes** are the primary verification path; the link remains available.
 - **Edge rate limits** apply before authentication: 120/min on `/v2`, 60/min on OAuth, 30/min on recovery, answered with `429` and `Retry-After`. Plan quotas are unchanged.
 - **CORS is explicit.** Browser calls are allowed only for origins in `SPM_ALLOWED_ORIGINS`, with credentials.
-- **Usage and error contracts tightened.** `/v2/usage` reports the month's accepted ingests as `ingest_count` (the 60-second gauge stays under `runtime_quota`), its sampled counts cover the published window, a purge miss carries the id in `not_found[]`, and skill slots accept spaces and non-ASCII names.
+- **Usage and error contracts tightened.** `/v2/usage` reports the month's accepted ingests as `ingest_count` (the 60-second gauge stays under `runtime_quota`), its sampled counts cover the published window, a purge miss answers `200 status="not_found"` with the id in `not_found[]` (no more bare 404), the idempotency key's 8-character floor is in the tool schema, and skill slots accept spaces and non-ASCII names.
+- **Agent records can be deleted.** `DELETE /v2/agents/{actor_id}` (MCP `agent_delete`) removes a finished agent instead of leaving it stale forever.
 - **OAuth tokens are key-bound.** Revoking the authorizing key kills its outstanding tokens, and a malformed bearer value is a `401` rather than a server error.
 
 ## 2026-12-04 — Owner control, hand-off, and self-host

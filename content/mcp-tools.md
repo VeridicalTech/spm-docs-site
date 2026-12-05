@@ -29,7 +29,7 @@ Annotations: `read` tools do not change memory; `write` tools are additive and i
 | `skill_list` / `skill_apply` | read | List skills and apply a published one without writing memory. |
 | `skill_create` / `skill_publish` | write | Draft and publish a skill. |
 | `team_list` / `team_create` / `team_member_add` / `team_partition_add` / `team_delete` | read / write / delete | Collaboration teams, their members and partitions; `team_delete` drops the team record, never memory. |
-| `agent_list` / `agent_heartbeat` | read / write | Registered agents and their liveness stamps. |
+| `agent_list` / `agent_heartbeat` / `agent_delete` | read / write | Registered agents, their liveness stamps, and cleanup of finished ones. |
 | `artifact_add` / `case_timeline` | write / read | Attach an artifact to a case and read the case timeline. |
 | `delegate_key` | write | Mints a narrower key for a sub-agent (subset scopes, one partition, TTL). Scopes may be written as `memory:*`, as the tool names `read`/`remember`/`delete`, or as the API names `recall`/`ingest`/`purge`. |
 | `usage` | read | Usage and allowance for the authenticated account. |
@@ -43,7 +43,7 @@ A delegated key can delegate again, at most three levels deep (`409 DELEGATION_T
 | Name | Type | Required | Default | Meaning |
 |---|---|---|---|---|
 | `text` | string | Yes, `remember` | — | The memory to save. |
-| `idempotency_key` | string | Yes, `remember` and `delete` | — | Prevents a retried call from writing or deleting twice. |
+| `idempotency_key` | string, 8–128 chars | Yes, `remember` and `delete` | — | Prevents a retried call from writing or deleting twice. |
 | `source_id` | string | No, `remember`; yes, `delete` | Server-assigned on save | Identifies the saved content. Reusing a deleted ID returns `409 SOURCE_ID_PURGED` until you clear memory. |
 | `source_ids[]` | string array | One of `source_ids[]` or `read_tokens[]`, `read` | — | Source-level read. Needs no token but still enforces account, partition and access checks. |
 | `read_tokens[]` | string array | One of `source_ids[]` or `read_tokens[]`, `read` | — | Span-level read. Short-lived; pass the values from `evidence_refs` verbatim. |

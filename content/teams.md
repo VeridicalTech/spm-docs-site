@@ -80,7 +80,7 @@ curl -X POST https://api.spmos.ai/v2/agents/agent-reviewer/heartbeat \
 
 The accepted statuses are `online`, `working`, `blocked`, and `idle`. List agents with `GET /v2/agents`. Each result includes `actor_id`, `status`, `last_seen`, and `stale`.
 
-SPM marks a record stale after 120 seconds without a heartbeat. Presence is file-backed for one API process. It is not a distributed registry, so do not use it as a source of truth for cross-process liveness or scheduling.
+SPM marks a record stale after 120 seconds without a heartbeat. Remove a finished agent with `DELETE /v2/agents/{actor_id}` (404 `UNKNOWN_AGENT` if it is already gone). Presence is file-backed in a shared directory, so it survives a restart and concurrent writers are serialized; it is still not a distributed registry, so do not use it as a source of truth for cross-process liveness or scheduling.
 
 ## Attach work to a case
 
