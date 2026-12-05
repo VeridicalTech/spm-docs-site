@@ -37,6 +37,10 @@ Request receipts are a proxy feature. See [Provider Proxy API](proxy-api.html).
 - Recall with `POST /v2/recall`.
 - Read evidence with `POST /v2/sources/read`, `GET /v2/sources`, or `POST /v2/sources/text`.
 - Delete with `POST /v2/purge`; fetch its certificate with `GET /v2/purge/{purge_id}/certificate`.
+- A purge of an id that was never ingested, or is already purged, answers `404` with
+  `PURGE_TARGET_NOT_FOUND` and the id in `not_found[]`, the same field that `read` and
+  `status` use for a missing id. A tenant-wide purge with nothing left also answers `404`,
+  with an empty array.
 - Audit with `GET /v2/audit` or `/v2/audit/export`.
 - Edit a source in place with `PATCH /v2/sources/{source_id}`; rate one with `POST /v2/feedback`.
 - Run the collaboration surfaces: `POST /v2/lessons` then `/v2/lessons/{source_id}/promote` or `/reject`; `POST /v2/skills`, `/publish`, `/apply`, `/deprecate`; `POST /v2/teams`, `/members`, `/partitions`; `POST /v2/sessions/commit` then `/v2/sessions/{summary_id}/distill`; `POST /v2/artifacts`; `GET /v2/cases/{case}/timeline`; `GET /v2/agents` and `POST /v2/agents/{actor_id}/heartbeat`.
