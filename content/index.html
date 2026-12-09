@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPMOS Docs — Trusted Self-Hosted AI</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='22' fill='%23F04A00'/%3E%3Cg transform='translate(14 14) scale(0.16) translate(-224 -232)' fill='%23FFFFFF'%3E%3Cpath d='M 225 232 L 335 343 L 335 610 A 50 50 0 0 0 420 645 L 593 472 L 593 628 L 498 723 A 160 160 0 0 1 225 610 Z'/%3E%3Cpath transform='rotate(180 512 512)' d='M 225 232 L 335 343 L 335 610 A 50 50 0 0 0 420 645 L 593 472 L 593 628 L 498 723 A 160 160 0 0 1 225 610 Z'/%3E%3C/g%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            spmos: {
+              orange: '#F04A00',
+              accent: '#C2410C',
+              accentDark: '#E37851',
+              ink: '#111111',
+              surface: '#F7F7F5',
+              darksurface: '#161618',
+              border: '#E5E5E0',
+              darkborder: '#27272B'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
+    .rhine-frame { position: relative; }
+    .rhine-frame::before, .rhine-frame::after {
+      content: ''; position: absolute; width: 9px; height: 9px; pointer-events: none; z-index: 4;
+    }
+    .rhine-frame::before { top: -1px; left: -1px; border-top: 2px solid #F04A00; border-left: 2px solid #F04A00; }
+    .rhine-frame::after { bottom: -1px; right: -1px; border-bottom: 2px solid #F04A00; border-right: 2px solid #F04A00; }
+    .doc-prose h2 { font-size: 1.32rem; font-weight: 700; margin-top: 2rem; margin-bottom: 0.75rem; letter-spacing: -0.015em; scroll-margin-top: 5rem; }
+    .doc-prose h3 { font-size: 1.02rem; font-weight: 700; margin-top: 1.3rem; margin-bottom: 0.5rem; scroll-margin-top: 5rem; }
+    .doc-prose p { font-size: 0.91rem; line-height: 1.75; margin-bottom: 0.85rem; }
+    .doc-prose ul { list-style: disc; padding-left: 1.3rem; margin-bottom: 1rem; font-size: 0.9rem; line-height: 1.7; }
+    .doc-prose li { margin-bottom: 0.35rem; }
+    .doc-prose code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8em;
+      padding: 0.12rem 0.36rem; border-radius: 2px;
+      background: rgba(240, 74, 0, 0.09); color: #C2410C;
+    }
+    html.dark .doc-prose code:not(pre code) { background: rgba(240, 74, 0, 0.18); color: #FF8A50; }
+    .sidebar-btn.active-doc {
+      background: rgba(240, 74, 0, 0.1);
+      color: #C2410C;
+      font-weight: 600;
+      border-left: 2px solid #F04A00;
+    }
+    html.dark .sidebar-btn.active-doc {
+      background: rgba(240, 74, 0, 0.16);
+      color: #FF8A50;
+    }
+    .toc-link.active-toc { color: #F04A00; font-weight: 600; }
+    html.dark .toc-link.active-toc { color: #FF8A50; }
+    .s-res-btn.selected-res { background: rgba(240, 74, 0, 0.12); }
+    pre { scrollbar-width: thin; }
+  </style>
+</head>
+<body class="bg-white text-spmos-ink dark:bg-spmos-ink dark:text-neutral-100 antialiased transition-colors duration-200">
+
+  <!-- Shared Official VIS v1.1 SVG Symbol -->
+  <svg width="0" height="0" class="hidden" aria-hidden="true">
+    <defs>
+      <path id="spmos-u-ribbon" d="M 225 232 L 335 343 L 335 610 A 50 50 0 0 0 420 645 L 593 472 L 593 628 L 498 723 A 160 160 0 0 1 225 610 Z"/>
+      <g id="spmos-wordmark">
+        <g transform="translate(137.68 95.29)"><path d="M31.97021484375 1.13671875Q22.923828125 1.13671875 16.52978515625 -1.728759765625Q10.1357421875 -4.59423828125 6.7255859375 -10.041015625Q3.3154296875 -15.48779296875 3.3154296875 -23.16064453125H17.38232421875Q17.47705078125 -19.27685546875 19.253173828125 -16.52978515625Q21.029296875 -13.78271484375 24.29736328125 -12.314453125Q27.5654296875 -10.84619140625 32.06494140625 -10.84619140625Q36.13818359375 -10.84619140625 39.145751953125 -11.959228515625Q42.1533203125 -13.072265625 43.834716796875 -15.10888671875Q45.51611328125 -17.1455078125 45.51611328125 -19.892578125Q45.51611328125 -22.166015625 44.213623046875 -23.847412109375Q42.9111328125 -25.52880859375 40.140380859375 -26.8076171875Q37.36962890625 -28.08642578125 32.8701171875 -29.03369140625L25.43408203125 -30.64404296875Q14.91943359375 -32.91748046875 9.80419921875 -37.7958984375Q4.68896484375 -42.67431640625 4.68896484375 -50.25244140625Q4.68896484375 -56.69384765625 8.0517578125 -61.501220703125Q11.41455078125 -66.30859375 17.453369140625 -69.00830078125Q23.4921875 -71.7080078125 31.49658203125 -71.7080078125Q39.595703125 -71.7080078125 45.51611328125 -68.9609375Q51.4365234375 -66.2138671875 54.728271484375 -61.122314453125Q58.02001953125 -56.03076171875 58.2568359375 -48.92626953125H44.6162109375Q44.2373046875 -53.94677734375 40.732421875 -56.8359375Q37.2275390625 -59.72509765625 31.5439453125 -59.72509765625Q27.99169921875 -59.72509765625 25.220947265625 -58.612060546875Q22.4501953125 -57.4990234375 20.863525390625 -55.533447265625Q19.27685546875 -53.56787109375 19.27685546875 -50.962890625Q19.27685546875 -48.7841796875 20.50830078125 -47.197509765625Q21.73974609375 -45.61083984375 24.439453125 -44.4267578125Q27.13916015625 -43.24267578125 31.44921875 -42.29541015625L38.22216796875 -40.8271484375Q43.8583984375 -39.595703125 47.97900390625 -37.819580078125Q52.099609375 -36.04345703125 54.751953125 -33.604248046875Q57.404296875 -31.1650390625 58.68310546875 -27.99169921875Q59.9619140625 -24.818359375 59.9619140625 -20.83984375Q59.9619140625 -14.06689453125 56.575439453125 -9.117431640625Q53.18896484375 -4.16796875 46.913330078125 -1.515625Q40.6376953125 1.13671875 31.97021484375 1.13671875Z"/></g>
+        <g transform="translate(199.02 95.29)"><path d="M5.25732421875 0.0V-70.5712890625H33.10693359375Q41.06396484375 -70.5712890625 46.84228515625 -67.753173828125Q52.62060546875 -64.93505859375 55.770263671875 -59.748779296875Q58.919921875 -54.5625 58.919921875 -47.41064453125Q58.919921875 -40.30615234375 55.74658203125 -35.119873046875Q52.5732421875 -29.93359375 46.723876953125 -27.091796875Q40.87451171875 -24.25 32.91748046875 -24.25H13.3564453125V-36.4697265625H32.15966796875Q36.04345703125 -36.4697265625 38.837890625 -37.819580078125Q41.63232421875 -39.16943359375 43.14794921875 -41.63232421875Q44.66357421875 -44.09521484375 44.66357421875 -47.41064453125Q44.66357421875 -50.82080078125 43.14794921875 -53.236328125Q41.63232421875 -55.65185546875 38.837890625 -57.001708984375Q36.04345703125 -58.3515625 32.15966796875 -58.3515625H19.84521484375V0.0Z"/></g>
+        <g transform="translate(258.32 95.29)"><path d="M5.25732421875 0.0V-70.5712890625H26.5234375L38.1748046875 -37.701171875Q38.88525390625 -35.47509765625 39.8798828125 -32.230712890625Q40.87451171875 -28.986328125 41.91650390625 -25.457763671875Q42.95849609375 -21.92919921875 43.834716796875 -18.70849609375Q44.7109375 -15.48779296875 45.279296875 -13.3564453125H41.63232421875Q42.20068359375 -15.48779296875 43.076904296875 -18.70849609375Q43.953125 -21.92919921875 44.9951171875 -25.457763671875Q46.037109375 -28.986328125 47.008056640625 -32.230712890625Q47.97900390625 -35.47509765625 48.64208984375 -37.701171875L60.1513671875 -70.5712890625H81.41748046875V0.0H67.1611328125V-33.533203125Q67.1611328125 -35.9013671875 67.232177734375 -39.16943359375Q67.30322265625 -42.4375 67.39794921875 -46.155517578125Q67.49267578125 -49.87353515625 67.58740234375 -53.686279296875Q67.68212890625 -57.4990234375 67.7294921875 -60.9091796875H69.48193359375Q68.392578125 -57.16748046875 67.232177734375 -53.236328125Q66.07177734375 -49.30517578125 64.982421875 -45.61083984375Q63.89306640625 -41.91650390625 62.922119140625 -38.814208984375Q61.951171875 -35.7119140625 61.24072265625 -33.533203125L49.30517578125 0.0H37.46435546875L25.38671875 -33.533203125Q24.67626953125 -35.7119140625 23.681640625 -38.814208984375Q22.68701171875 -41.91650390625 21.573974609375 -45.61083984375Q20.4609375 -49.30517578125 19.253173828125 -53.236328125Q18.04541015625 -57.16748046875 16.90869140625 -60.9091796875H18.99267578125Q19.0400390625 -57.4990234375 19.134765625 -53.686279296875Q19.2294921875 -49.87353515625 19.32421875 -46.155517578125Q19.4189453125 -42.4375 19.489990234375 -39.16943359375Q19.56103515625 -35.9013671875 19.56103515625 -33.533203125V0.0Z"/></g>
+        <g transform="translate(343.10 95.29)"><path d="M36.23291015625 1.13671875Q26.76025390625 1.13671875 19.2294921875 -3.291748046875Q11.69873046875 -7.72021484375 7.34130859375 -15.890380859375Q2.98388671875 -24.060546875 2.98388671875 -35.23828125Q2.98388671875 -46.5107421875 7.34130859375 -54.680908203125Q11.69873046875 -62.85107421875 19.2294921875 -67.279541015625Q26.76025390625 -71.7080078125 36.23291015625 -71.7080078125Q45.7529296875 -71.7080078125 53.260009765625 -67.279541015625Q60.76708984375 -62.85107421875 65.148193359375 -54.680908203125Q69.529296875 -46.5107421875 69.529296875 -35.23828125Q69.529296875 -24.060546875 65.148193359375 -15.890380859375Q60.76708984375 -7.72021484375 53.260009765625 -3.291748046875Q45.7529296875 1.13671875 36.23291015625 1.13671875ZM36.23291015625 -11.74609375Q41.6796875 -11.74609375 45.89501953125 -14.4931640625Q50.1103515625 -17.240234375 52.478515625 -22.49755859375Q54.8466796875 -27.7548828125 54.8466796875 -35.23828125Q54.8466796875 -42.76904296875 52.478515625 -48.050048828125Q50.1103515625 -53.3310546875 45.89501953125 -56.078125Q41.6796875 -58.8251953125 36.23291015625 -58.8251953125Q30.83349609375 -58.8251953125 26.6181640625 -56.078125Q22.40283203125 -53.3310546875 20.03466796875 -48.050048828125Q17.66650390625 -42.76904296875 17.66650390625 -35.23828125Q17.66650390625 -27.7548828125 20.03466796875 -22.49755859375Q22.40283203125 -17.240234375 26.6181640625 -14.4931640625Q30.83349609375 -11.74609375 36.23291015625 -11.74609375Z"/></g>
+        <g transform="translate(413.68 95.29)"><path d="M31.97021484375 1.13671875Q22.923828125 1.13671875 16.52978515625 -1.728759765625Q10.1357421875 -4.59423828125 6.7255859375 -10.041015625Q3.3154296875 -15.48779296875 3.3154296875 -23.16064453125H17.38232421875Q17.47705078125 -19.27685546875 19.253173828125 -16.52978515625Q21.029296875 -13.78271484375 24.29736328125 -12.314453125Q27.5654296875 -10.84619140625 32.06494140625 -10.84619140625Q36.13818359375 -10.84619140625 39.145751953125 -11.959228515625Q42.1533203125 -13.072265625 43.834716796875 -15.10888671875Q45.51611328125 -17.1455078125 45.51611328125 -19.892578125Q45.51611328125 -22.166015625 44.213623046875 -23.847412109375Q42.9111328125 -25.52880859375 40.140380859375 -26.8076171875Q37.36962890625 -28.08642578125 32.8701171875 -29.03369140625L25.43408203125 -30.64404296875Q14.91943359375 -32.91748046875 9.80419921875 -37.7958984375Q4.68896484375 -42.67431640625 4.68896484375 -50.25244140625Q4.68896484375 -56.69384765625 8.0517578125 -61.501220703125Q11.41455078125 -66.30859375 17.453369140625 -69.00830078125Q23.4921875 -71.7080078125 31.49658203125 -71.7080078125Q39.595703125 -71.7080078125 45.51611328125 -68.9609375Q51.4365234375 -66.2138671875 54.728271484375 -61.122314453125Q58.02001953125 -56.03076171875 58.2568359375 -48.92626953125H44.6162109375Q44.2373046875 -53.94677734375 40.732421875 -56.8359375Q37.2275390625 -59.72509765625 31.5439453125 -59.72509765625Q27.99169921875 -59.72509765625 25.220947265625 -58.612060546875Q22.4501953125 -57.4990234375 20.863525390625 -55.533447265625Q19.27685546875 -53.56787109375 19.27685546875 -50.962890625Q19.27685546875 -48.7841796875 20.50830078125 -47.197509765625Q21.73974609375 -45.61083984375 24.439453125 -44.4267578125Q27.13916015625 -43.24267578125 31.44921875 -42.29541015625L38.22216796875 -40.8271484375Q43.8583984375 -39.595703125 47.97900390625 -37.819580078125Q52.099609375 -36.04345703125 54.751953125 -33.604248046875Q57.404296875 -31.1650390625 58.68310546875 -27.99169921875Q59.9619140625 -24.818359375 59.9619140625 -20.83984375Q59.9619140625 -14.06689453125 56.575439453125 -9.117431640625Q53.18896484375 -4.16796875 46.913330078125 -1.515625Q40.6376953125 1.13671875 31.97021484375 1.13671875Z"/></g>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- STICKY DOCS HEADER -->
+  <header class="sticky top-0 z-40 h-14 backdrop-blur-md bg-white/[0.92] dark:bg-spmos-ink/[0.92] border-b border-spmos-border dark:border-spmos-darkborder">
+    <div class="max-w-[90rem] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-nav-btn" aria-expanded="false" class="lg:hidden p-1.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange" aria-label="Toggle documentation menu">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <button id="logo-home-btn" class="flex items-center gap-2.5 shrink-0" aria-label="SPMOS Docs Home">
+          <svg class="h-6 w-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 486.95 120.00" width="112" height="28">
+            <g transform="translate(10 10) scale(0.178891) translate(-224 -232)" fill="#F04A00"><use href="#spmos-u-ribbon"/><use href="#spmos-u-ribbon" transform="rotate(180 512 512)"/></g>
+            <use href="#spmos-wordmark" class="fill-[#111111] dark:fill-white"/>
+          </svg>
+          <span class="px-1.5 py-0.5 rounded-sm bg-spmos-orange/10 border border-spmos-orange/35 text-spmos-orange font-mono text-[10px] font-bold">DOCS v3.0</span>
+        </button>
+      </div>
+
+      <!-- Command-K Search Trigger -->
+      <button id="open-search-btn" class="hidden md:flex items-center justify-between gap-4 w-72 lg:w-96 px-3 py-1.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder bg-spmos-surface/70 dark:bg-spmos-darksurface text-xs text-neutral-500 dark:text-neutral-400 hover:border-spmos-orange transition-colors">
+        <span class="flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i><span data-i18n="search_ph">搜索架构、API、Guard YAML、CLI...</span></span>
+        <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder bg-white dark:bg-spmos-ink">⌘K</kbd>
+      </button>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="open-llms-btn" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder font-mono text-[11px] hover:border-spmos-orange transition-colors" title="AI-readable documentation index">
+          <i data-lucide="bot" class="w-3.5 h-3.5 text-spmos-orange"></i>
+          <span>/llms.txt</span>
+        </button>
+        <button id="lang-toggle" class="px-2.5 py-1.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder font-mono text-xs font-semibold hover:border-spmos-orange transition-colors" aria-label="Switch language">
+          <span class="text-spmos-orange">中文</span> / EN
+        </button>
+        <button id="theme-toggle" class="p-1.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange transition-colors" aria-label="Toggle theme">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+        <a href="https://spmos.ai" target="_blank" rel="noopener noreferrer" class="hidden xl:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm bg-spmos-ink dark:bg-white text-white dark:text-spmos-ink font-mono text-[11px] font-semibold hover:opacity-90">
+          <span>spmos.ai</span>
+          <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-COLUMN DOCUMENTATION SHELL -->
+  <div class="max-w-[90rem] mx-auto flex min-h-[calc(100vh-3.5rem)] relative">
+    <!-- LEFT NAVIGATION SIDEBAR -->
+    <aside id="sidebar" class="fixed lg:sticky top-14 left-0 z-30 w-64 xl:w-72 h-[calc(100vh-3.5rem)] overflow-y-auto border-r border-spmos-border dark:border-spmos-darkborder bg-spmos-surface/[0.97] dark:bg-[#121214]/[0.98] lg:bg-spmos-surface/45 lg:dark:bg-[#121214] px-3 py-5 -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0 flex flex-col justify-between">
+      <div>
+        <div class="mb-4 lg:hidden">
+          <button id="mobile-search-btn" class="w-full flex items-center gap-2 px-3 py-2 rounded-sm border border-spmos-border dark:border-spmos-darkborder bg-white dark:bg-spmos-ink text-xs text-neutral-500">
+            <i data-lucide="search" class="w-3.5 h-3.5"></i>
+            <span data-i18n="search_ph">搜索文档...</span>
+          </button>
+        </div>
+        <nav id="sidebar-nav" class="space-y-5 text-xs" aria-label="Documentation Navigation"></nav>
+      </div>
+      <div class="mt-6 pt-4 border-t border-spmos-border dark:border-spmos-darkborder sm:hidden">
+        <button id="mobile-llms-btn" class="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm border border-spmos-border dark:border-spmos-darkborder font-mono text-[11px] hover:border-spmos-orange">
+          <i data-lucide="bot" class="w-3.5 h-3.5 text-spmos-orange"></i>
+          <span>/llms.txt &amp; AI Index</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MOBILE BACKDROP -->
+    <div id="sidebar-backdrop" class="fixed inset-0 z-20 bg-black/50 hidden lg:hidden"></div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 min-w-0 px-5 sm:px-8 lg:px-12 py-8 max-w-4xl mx-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-spmos-border dark:border-spmos-darkborder text-xs font-mono">
+        <div class="flex items-center gap-2 text-neutral-500 dark:text-neutral-400">
+          <span>docs.spmos.ai</span>
+          <span>/</span>
+          <span id="crumb-group" class="text-spmos-accent dark:text-spmos-accentDark"></span>
+          <span>/</span>
+          <span id="crumb-page" class="text-spmos-ink dark:text-white font-semibold"></span>
+        </div>
+        <button id="copy-md-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange text-[11px] transition-colors">
+          <i data-lucide="copy" class="w-3 h-3 text-spmos-orange"></i>
+          <span data-i18n="copy_md">复制本页 Markdown</span>
+        </button>
+      </div>
+
+      <article id="doc-article" class="doc-prose"></article>
+
+      <div id="doc-pager" class="mt-12 pt-6 border-t border-spmos-border dark:border-spmos-darkborder grid sm:grid-cols-2 gap-4"></div>
+
+      <footer class="mt-12 pt-6 border-t border-spmos-border dark:border-spmos-darkborder flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
+        <span>SPMOS · Veridical Tech, Inc.</span>
+        <span>Self-policed, provenance-backed. © 2026</span>
+      </footer>
+    </main>
+
+    <!-- RIGHT "ON THIS PAGE" TOC WITH SCROLLSPY -->
+    <aside class="hidden xl:block w-56 shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto px-4 py-8 border-l border-spmos-border/60 dark:border-spmos-darkborder/60">
+      <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-3" data-i18n="on_this_page">本页目录</div>
+      <ul id="toc-list" class="space-y-2 text-xs"></ul>
+    </aside>
+  </div>
+
+  <!-- COMMAND-K SEARCH MODAL (Keyboard Navigable + Clean Plain-Text Index) -->
+  <div id="search-modal" role="dialog" aria-modal="true" aria-label="Search documentation" class="fixed inset-0 z-50 hidden items-start justify-center bg-black/65 backdrop-blur-sm pt-20 p-4">
+    <div class="w-full max-w-xl rounded-sm rhine-frame bg-white dark:bg-spmos-darksurface border border-spmos-border dark:border-spmos-darkborder shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2.5 px-4 py-3 border-b border-spmos-border dark:border-spmos-darkborder">
+        <i data-lucide="search" class="w-4 h-4 text-spmos-orange shrink-0"></i>
+        <input id="search-input" type="text" class="w-full bg-transparent text-sm focus:outline-none" placeholder="搜索文档（如 LoRA、Guardrails、HMAC、MCP、CLI）..." />
+        <button id="close-search-btn" class="font-mono text-[10px] px-1.5 py-0.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder" aria-label="Close search">ESC</button>
+      </div>
+      <div id="search-results" class="max-h-80 overflow-y-auto divide-y divide-spmos-border/60 dark:divide-spmos-darkborder"></div>
+      <div class="px-4 py-2 bg-spmos-surface dark:bg-[#111113] border-t border-spmos-border dark:border-spmos-darkborder font-mono text-[10px] text-neutral-500 dark:text-neutral-400 flex items-center justify-between">
+        <span>↑↓ <span data-i18n="s_nav">切换</span> · Enter <span data-i18n="s_open">打开</span> · ESC <span data-i18n="s_close">关闭</span></span>
+        <span>SPMOS INDEX</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- /llms.txt & /llms-full.txt AI INDEX MODAL -->
+  <div id="llms-modal" role="dialog" aria-modal="true" aria-label="AI Documentation Index" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl rounded-sm rhine-frame bg-white dark:bg-spmos-darksurface border border-spmos-border dark:border-spmos-darkborder p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-spmos-border dark:border-spmos-darkborder pb-3">
+        <div class="font-mono text-xs font-bold text-spmos-orange">https://docs.spmos.ai/llms.txt // AI-READABLE INDEX</div>
+        <button id="close-llms-btn" class="p-1 rounded-sm hover:bg-neutral-100 dark:hover:bg-neutral-800" aria-label="Close modal"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs text-neutral-600 dark:text-neutral-300" data-i18n="llms_desc">将下方索引粘贴给 Claude Code、Cursor 或 Codex，让编程 Agent 直接按 SPMOS 官方架构规范完成部署与接入：</p>
+      <pre id="llms-pre" class="p-4 rounded-sm bg-spmos-ink text-neutral-200 font-mono text-[11px] leading-relaxed overflow-x-auto max-h-72"></pre>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="copy-llms-full-btn" class="px-3 py-1.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange font-mono text-xs font-semibold" data-i18n="copy_llms_full">复制完整 /llms-full.txt</button>
+        <button id="copy-llms-btn" class="px-3.5 py-1.5 rounded-sm bg-spmos-orange text-white font-mono text-xs font-semibold hover:bg-[#d94200]" data-i18n="copy_llms">复制 /llms.txt</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2 rounded-sm bg-spmos-ink dark:bg-white text-white dark:text-spmos-ink text-xs font-mono shadow-xl border border-spmos-orange"></div>
+
+  <script>
+    // ==================== STATE ====================
+    const state = {
+      lang: 'zh',
+      pageId: 'overview',
+      sdkTab: 'python',
+      guardTestKey: 'sql_delete',
+      customSql: '',
+      hmacPayload: '',
+      hmacSignature: '',
+      hmacTampered: false,
+      searchIdx: 0,
+      searchMatches: []
+    };
+
+    const uiText = {
+      zh: {
+        page_title: 'SPMOS 技术文档 — 可信任的自部署 AI',
+        search_ph: '搜索架构、API、Guard YAML、CLI...',
+        search_input_ph: '搜索文档（如 LoRA、Guardrails、HMAC、MCP、CLI、故障排查）...',
+        copy_md: '复制本页 Markdown',
+        on_this_page: '本页目录',
+        llms_desc: '将下方索引粘贴给 Claude Code、Cursor 或 Codex，让编程 Agent 直接按 SPMOS 官方架构规范完成部署与接入：',
+        copy_llms: '复制 /llms.txt',
+        copy_llms_full: '复制完整 /llms-full.txt',
+        prev_label: '上一篇', next_label: '下一篇',
+        s_nav: '切换', s_open: '打开', s_close: '关闭',
+        copied: '已复制到剪贴板'
+      },
+      en: {
+        page_title: 'SPMOS Docs — Trusted Self-Hosted AI',
+        search_ph: 'Search architecture, API, Guard YAML, CLI...',
+        search_input_ph: 'Search docs (e.g. LoRA, Guardrails, HMAC, MCP, CLI, troubleshooting)...',
+        copy_md: 'Copy page as Markdown',
+        on_this_page: 'On This Page',
+        llms_desc: 'Paste this index into Claude Code, Cursor, or Codex so your coding agent can inspect and integrate SPMOS directly:',
+        copy_llms: 'Copy /llms.txt',
+        copy_llms_full: 'Copy Full /llms-full.txt',
+        prev_label: 'Previous', next_label: 'Next',
+        s_nav: 'Navigate', s_open: 'Open', s_close: 'Close',
+        copied: 'Copied to clipboard'
+      }
+    };
+
+    // ==================== 5 GROUPS · 12 PRODUCTION PAGES ====================
+    const navGroups = [
+      { id: 'g1', title: { zh: '01 · 总览与架构', en: '01 · Overview & Architecture' }, pages: ['overview', 'architecture'] },
+      { id: 'g2', title: { zh: '02 · 客户环境部署与训练', en: '02 · Deployment & Training' }, pages: ['deployment', 'lora-training'] },
+      { id: 'g3', title: { zh: '03 · 五大核心子系统', en: '03 · Core Subsystems' }, pages: ['knowledge', 'memory', 'guardrails', 'harness'] },
+      { id: 'g4', title: { zh: '04 · 协议、API 与 CLI 参考', en: '04 · Integration, API & CLI' }, pages: ['integration', 'api-reference', 'cli-troubleshooting'] },
+      { id: 'g5', title: { zh: '05 · 安全边界与渠道交付', en: '05 · Security & Partner Runbook' }, pages: ['security'] }
+    ];
+    const pageOrder = navGroups.flatMap((g) => g.pages);
+
+    // ==================== COMPLETE 100%-PARITY BILINGUAL DOCS ====================
+    const docs = {
+      overview: {
+        group: { zh: '总览与架构', en: 'Overview' },
+        title: { zh: 'SPMOS 技术文档总览', en: 'SPMOS Documentation Overview' },
+        subtitle: { zh: 'SPMOS — 可信任的自部署 AI 操作系统', en: 'SPMOS — Trusted Self-Hosted AI' },
+        toc: { zh: ['一件产品，五部分协同', '选择你的阅读路径', 'Agent 优先接入 (/llms.txt)', '产品演进与术语说明'], en: ['One Product, Five Unified Parts', 'Choose Your Path', 'Start With Your Agent', 'Terminology & Legacy Compatibility'] },
+        body: {
+          zh: `
+            <p><strong>SPMOS</strong>由 Veridical Tech, Inc. 研发，面向需要把专业资料、业务规则与动作权限留在自己边界内的企业、小团队与独立专业人士。训练与运行均在<strong>客户提供的环境与服务器</strong>中完成——部署之后，模型、资料和记忆全部留在客户边界内。</p>
+            <div class="rhine-frame my-6 p-4 rounded-sm border border-spmos-orange/40 bg-spmos-orange/5 text-xs font-mono">
+              <div class="text-spmos-orange font-bold mb-1">DELIVERY MODEL // CHANNEL-FIRST · ZERO PUBLIC PRICING</div>
+              <div class="text-neutral-700 dark:text-neutral-300 font-sans">SPMOS 以渠道伙伴交付为主，也可直接联系架构团队在客户云账号或内网机房完成定制交付；不公开报价，你的资料绝不用于训练任何其他模型。</div>
+            </div>
+            <h2 id="sec-0">一件产品，五部分协同</h2>
+            <p>SPMOS 将以下五部分作为<strong>一件统一产品</strong>共同交付、共同运行，而非分散组件拼凑：</p>
+            <ul>
+              <li><strong>专属模型（LoRA-tuned Model）</strong>：以开源模型为起点，在客户环境中用<strong>工作方式样本、表达规范与输出/工具调用范例</strong>完成 LoRA 微调；以后更新换适配器、不换底座。</li>
+              <li><strong>企业知识（Enterprise Knowledge Grounding）</strong>：用于运行时查阅与回答有据，<strong>不进入 LoRA 微调，也不和记忆混在一起</strong>。</li>
+              <li><strong>记忆治理（Memory Governance / Context Gateway）</strong>：访问控制、保留策略、可审计；无凭证来源不当作已知也不编造，变更与删除留痕。</li>
+              <li><strong>Agent Guardrails</strong>：例行工作交由运转层继续；越界或高风险动作先拦住或先问人工，允许与拒绝均留记录。</li>
+              <li><strong>运转层（Agent Harness）</strong>：管上下文、工具调用、循环控制与评测，任务从这里接手并把其余四部分连成一个闭环。</li>
+            </ul>
+            <h2 id="sec-1">选择你的阅读路径</h2>
+            <div class="grid sm:grid-cols-2 gap-4 my-4">
+              <button data-goto="deployment" class="doc-card text-left p-4 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange bg-spmos-surface/60 dark:bg-spmos-darksurface transition-colors">
+                <div class="font-mono text-[10px] text-spmos-orange font-bold">FOR ARCHITECTS &amp; PARTNERS</div>
+                <div class="font-bold text-sm mt-1">客户环境部署与 LoRA 交付 →</div>
+                <p class="text-xs text-neutral-600 dark:text-neutral-400 mt-1 mb-0">服务器基线、离线 OCI 镜像验签、客户内网 LoRA 微调与渠道验收清单。</p>
+              </button>
+              <button data-goto="integration" class="doc-card text-left p-4 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange bg-spmos-surface/60 dark:bg-spmos-darksurface transition-colors">
+                <div class="font-mono text-[10px] text-spmos-accent dark:text-spmos-accentDark font-bold">FOR APP DEVELOPERS</div>
+                <div class="font-bold text-sm mt-1">两行代码接入 Proxy / MCP →</div>
+                <p class="text-xs text-neutral-600 dark:text-neutral-400 mt-1 mb-0">兼容 OpenAI / Anthropic SDK、Local Proxy 与 5 个受治理 MCP 工具。</p>
+              </button>
+            </div>
+            <h2 id="sec-2">Agent 优先接入 (/llms.txt)</h2>
+            <p>SPMOS 文档站提供机器可读索引 <code>/llms.txt</code> 与完整版 <code>/llms-full.txt</code>。可直接粘贴至 Claude Code、Cursor 或 Codex：</p>
+            <div class="code-box"><code>Fetch https://docs.spmos.ai/llms.txt and configure an OpenAI-compatible client pointing to our internal SPMOS Harness endpoint (https://spmos.internal.corp/v1) with signed receipt logging enabled.</code></div>
+            <h2 id="sec-3">产品演进与术语说明</h2>
+            <p>既有文档中的 <code>SPM-Polaris</code> 现作为 SPMOS 架构内的<strong>记忆治理与上下文网关引擎（Context Gateway）</strong>持续演进；所有默认部署端点均指向客户边界内地址，历史兼容端点在接入章节单独说明。</p>
+          `,
+          en: `
+            <p><strong>SPMOS</strong> is built by Veridical Tech, Inc. for enterprises, small teams, and independent professionals who must keep proprietary workflows, data, and action authority inside their own boundary. Both training and execution run inside <strong>customer-provided environments and servers</strong>—leaving weights, data, and memory permanently with you.</p>
+            <div class="rhine-frame my-6 p-4 rounded-sm border border-spmos-orange/40 bg-spmos-orange/5 text-xs font-mono">
+              <div class="text-spmos-orange font-bold mb-1">DELIVERY MODEL // CHANNEL-FIRST · ZERO PUBLIC PRICING</div>
+              <div class="text-neutral-700 dark:text-neutral-300 font-sans">Delivered primarily through industry and regional partners (or directly via our architecture team) into your VPC or server room. No public pricing; your data never trains any other model.</div>
+            </div>
+            <h2 id="sec-0">One Product, Five Unified Parts</h2>
+            <p>SPMOS delivers and runs five components as <strong>one unified product</strong>, never scattered glue code:</p>
+            <ul>
+              <li><strong>Dedicated Model (LoRA-tuned)</strong>: Starts from open weights and applies adapter-based fine-tuning inside your environment using <strong>workflow samples, tone, and schema/tool examples</strong>. Future updates swap adapters without retraining the base.</li>
+              <li><strong>Enterprise Knowledge Grounding</strong>: Read-only runtime retrieval for grounded answers—<strong>never baked into LoRA weights and never mixed with memory</strong>.</li>
+              <li><strong>Memory Governance (Context Gateway)</strong>: Access control, retention, and provenance gating. Unverified claims are refused and logged; edits and deletions leave signed records.</li>
+              <li><strong>Agent Guardrails</strong>: Routine tasks proceed via Harness; out-of-bounds or high-risk actions are intercepted or paused for human sign-off with full audit logs.</li>
+              <li><strong>Agent Harness (Runtime Layer)</strong>: Orchestrates context, tool calls, loop control, and evals, binding all parts into one closed loop.</li>
+            </ul>
+            <h2 id="sec-1">Choose Your Path</h2>
+            <div class="grid sm:grid-cols-2 gap-4 my-4">
+              <button data-goto="deployment" class="doc-card text-left p-4 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange bg-spmos-surface/60 dark:bg-spmos-darksurface transition-colors">
+                <div class="font-mono text-[10px] text-spmos-orange font-bold">FOR ARCHITECTS &amp; PARTNERS</div>
+                <div class="font-bold text-sm mt-1">Customer Deployment &amp; LoRA Delivery →</div>
+                <p class="text-xs text-neutral-600 dark:text-neutral-400 mt-1 mb-0">Environment sizing, Cosign + SBOM offline bundles, in-customer LoRA training, and acceptance checks.</p>
+              </button>
+              <button data-goto="integration" class="doc-card text-left p-4 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange bg-spmos-surface/60 dark:bg-spmos-darksurface transition-colors">
+                <div class="font-mono text-[10px] text-spmos-accent dark:text-spmos-accentDark font-bold">FOR APP DEVELOPERS</div>
+                <div class="font-bold text-sm mt-1">Two-Line Proxy / MCP Integration →</div>
+                <p class="text-xs text-neutral-600 dark:text-neutral-400 mt-1 mb-0">OpenAI / Anthropic SDKs, Local Proxy, and 5 governed MCP tools with full schemas.</p>
+              </button>
+            </div>
+            <h2 id="sec-2">Start With Your Agent</h2>
+            <p>SPMOS publishes machine-readable <code>/llms.txt</code> and <code>/llms-full.txt</code> indexes. Paste into Claude Code, Cursor, or Codex:</p>
+            <div class="code-box"><code>Fetch https://docs.spmos.ai/llms.txt and configure an OpenAI-compatible client pointing to our internal SPMOS Harness endpoint (https://spmos.internal.corp/v1) with signed receipt logging enabled.</code></div>
+            <h2 id="sec-3">Terminology &amp; Legacy Compatibility</h2>
+            <p><code>SPM-Polaris</code> continues inside SPMOS as the governed memory &amp; Context Gateway engine. All default examples target customer-boundary endpoints; legacy hosted compatibility is documented separately under Integration.</p>
+          `
+        }
+      },
+
+      architecture: {
+        group: { zh: '总览与架构', en: 'Overview' },
+        title: { zh: '技术逻辑与运行时决策流', en: 'Technical Logic & Runtime Decision Flow' },
+        subtitle: { zh: '将训练边界、企业知识、记忆治理与动作护栏解耦并统一在同一闭环内', en: 'Strict separation of training, knowledge, memory provenance, and action guardrails inside one closed loop' },
+        toc: { zh: ['Stage 0: 专属模型怎么做成', '运行时决策流程图（干活时怎样判断）', '企业知识 vs 记忆治理 严格边界'], en: ['Stage 0: In-Customer LoRA Build', 'Runtime Decision Flowchart', 'Knowledge vs. Memory Boundary'] },
+        body: {
+          zh: `
+            <h2 id="sec-0">Stage 0: 专属模型怎么做成</h2>
+            <p>训练与运行全部发生在客户提供的服务器或专属云环境中。SPMOS 以公开可见的<strong>开源权重模型</strong>为起点，使用客户提供的<strong>工作方式样本、表达规范与输出/工具调用范例</strong>执行 <code>adapter-based fine-tuning (LoRA)</code>，产出仅属于该企业的专属模型。</p>
+            <ul>
+              <li><strong>知识不在此步进入模型</strong>：易变的制度、税则、费率与合同条款绝不写入 LoRA 权重，而是在运行时查阅企业知识库。</li>
+              <li><strong>更新换适配器，不换模型</strong>：业务流程演进时，仅需重新训练或热切换轻量级 LoRA 适配器，无需重训整个基座。</li>
+            </ul>
+            <h2 id="sec-1">运行时决策流程图（干活时怎样判断）</h2>
+            <p>每一次业务任务均由运转层（<code>Agent Harness</code>）接手，严格按以下条件分支执行闭环判断：</p>
+            <div class="my-5 p-5 rounded-sm border border-spmos-border dark:border-spmos-darkborder bg-spmos-surface dark:bg-spmos-darksurface font-mono text-xs space-y-2.5 overflow-x-auto">
+              <div class="text-spmos-orange font-bold">1. [用户提出任务] ──▶ [Agent Harness 接手：上下文 / 工具调用 / 循环控制 / 评测]</div>
+              <div class="pl-4 border-l-2 border-emerald-500">2. 需要查阅企业知识吗？ ──▶ <strong>否</strong>：不查知识继续 ｜ <strong>是</strong>：查阅企业知识（回答有据）</div>
+              <div class="pl-4 border-l-2 border-amber-500">3. 需要用到记忆吗？ ──▶ <strong>否</strong>：不调用继续 ｜ <strong>是</strong>：<strong>有凭证吗？</strong><br/><span class="pl-6">├─ <strong>有凭证</strong>：带上来源使用</span><br/><span class="pl-6 text-red-500">└─ <strong>无凭证</strong>：拒绝使用（不当作已知、不拿去编、留下记录）</span></div>
+              <div class="text-spmos-ink dark:text-white font-bold">4. ──▶ [专属模型 (LoRA-tuned) 综合判断]</div>
+              <div class="pl-4 border-l-2 border-spmos-orange">5. 要执行动作吗？ ──▶ <strong>否</strong>：直接给出答复 ｜ <strong>是</strong>：<strong>是高风险动作吗？</strong><br/><span class="pl-6 text-emerald-600 dark:text-emerald-400">├─ <strong>否（例行工作）</strong>：运转层 (Harness) 直接执行</span><br/><span class="pl-6 text-red-500">└─ <strong>是（越界/提交/签署/付款）</strong>：Agent Guardrails 拦住或先问（允许或拒绝都留记录）</span></div>
+              <div class="text-spmos-orange font-bold">6. ──▶ [必要时写入记忆 (变更与删除留痕)] ──▶ [任务完成，或回流 Agent Harness 进入下一轮]</div>
+            </div>
+            <h2 id="sec-2">企业知识 vs 记忆治理 严格边界</h2>
+            <p>两者在 SPMOS 中分属不同子系统，回执字段也严格分离，绝不混用：</p>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface font-mono border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">维度</th><th scope="col" class="p-2.5 text-left">企业知识 (Knowledge Grounding)</th><th scope="col" class="p-2.5 text-left">记忆治理 (Memory Governance)</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-semibold">数据性质</td><td class="p-2.5">静态/准静态权威文档（SOP、制度、税则、手册）</td><td class="p-2.5">跨会话动态事实、客户偏好、历史决策与演化状态</td></tr>
+                <tr><td class="p-2.5 font-semibold">读写权限</td><td class="p-2.5">只读挂载，继承企业既有系统 ACL</td><td class="p-2.5">受控读写，经过隔离环校验与血统分级</td></tr>
+                <tr><td class="p-2.5 font-semibold">回执字段</td><td class="p-2.5"><code>knowledge_citations</code>（文档版本与段落 ID）</td><td class="p-2.5"><code>memory_provenance</code>（血统等级与 HMAC 抹除证明）</td></tr>
+              </tbody>
+            </table></div>
+          `,
+          en: `
+            <h2 id="sec-0">Stage 0: In-Customer LoRA Build</h2>
+            <p>Both training and execution happen inside customer-controlled infrastructure. SPMOS starts from an inspectable <strong>open-weight model</strong> and runs <code>adapter-based fine-tuning (LoRA)</code> on your <strong>workflow samples, dialect, and schema/tool examples</strong> to produce your dedicated model.</p>
+            <ul>
+              <li><strong>Knowledge never enters LoRA training</strong>: Volatile policies, tariffs, rates, and contracts are grounded at runtime, never baked into weights.</li>
+              <li><strong>Swap adapters, not base models</strong>: As workflows evolve, update the lightweight LoRA adapter without retraining the base model.</li>
+            </ul>
+            <h2 id="sec-1">Runtime Decision Flowchart</h2>
+            <p>Every task enters through <code>Agent Harness</code> and follows deterministic conditional branches:</p>
+            <div class="my-5 p-5 rounded-sm border border-spmos-border dark:border-spmos-darkborder bg-spmos-surface dark:bg-spmos-darksurface font-mono text-xs space-y-2.5 overflow-x-auto">
+              <div class="text-spmos-orange font-bold">1. [User Task] ──▶ [Agent Harness: Context / Tools / Loop / Evals]</div>
+              <div class="pl-4 border-l-2 border-emerald-500">2. Need Enterprise Knowledge? ──▶ <strong>No</strong>: Skip ｜ <strong>Yes</strong>: Ground in Knowledge Base</div>
+              <div class="pl-4 border-l-2 border-amber-500">3. Need Memory? ──▶ <strong>No</strong>: Skip ｜ <strong>Yes</strong>: <strong>Verifiable Proof?</strong><br/><span class="pl-6">├─ <strong>Yes</strong>: Inject with provenance source</span><br/><span class="pl-6 text-red-500">└─ <strong>No</strong>: Refuse to use (never treat as known, log refusal)</span></div>
+              <div class="text-spmos-ink dark:text-white font-bold">4. ──▶ [Dedicated LoRA-tuned Model Synthesis]</div>
+              <div class="pl-4 border-l-2 border-spmos-orange">5. Execute Action? ──▶ <strong>No</strong>: Direct Reply ｜ <strong>Yes</strong>: <strong>High-Risk Action?</strong><br/><span class="pl-6 text-emerald-600 dark:text-emerald-400">├─ <strong>No (Routine)</strong>: Execute via Agent Harness</span><br/><span class="pl-6 text-red-500">└─ <strong>Yes (Submit/Sign/Pay)</strong>: Agent Guardrails (Intercept or Ask Human; log allow/deny)</span></div>
+              <div class="text-spmos-orange font-bold">6. ──▶ [Write Memory if needed (audit edits/deletes)] ──▶ [Complete or Loop back to Harness]</div>
+            </div>
+            <h2 id="sec-2">Knowledge vs. Memory Boundary</h2>
+            <p>Both subsystems remain strictly decoupled at storage, retrieval, and receipt levels:</p>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface font-mono border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">Dimension</th><th scope="col" class="p-2.5 text-left">Enterprise Knowledge Grounding</th><th scope="col" class="p-2.5 text-left">Memory Governance</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-semibold">Data Nature</td><td class="p-2.5">Static/semi-static authoritative docs (SOPs, manuals, tariffs)</td><td class="p-2.5">Cross-session dynamic facts, preferences, and decision history</td></tr>
+                <tr><td class="p-2.5 font-semibold">Access Mode</td><td class="p-2.5">Read-only mount inheriting existing system ACLs</td><td class="p-2.5">Governed read/write via Quarantine Ring &amp; provenance ladder</td></tr>
+                <tr><td class="p-2.5 font-semibold">Receipt Field</td><td class="p-2.5"><code>knowledge_citations</code> (document version &amp; clause ID)</td><td class="p-2.5"><code>memory_provenance</code> (rank &amp; HMAC-SHA256 purge proof)</td></tr>
+              </tbody>
+            </table></div>
+          `
+        }
+      },
+
+      deployment: {
+        group: { zh: '部署与训练', en: 'Deployment' },
+        title: { zh: '客户环境部署指南', en: 'Customer Environment Deployment' },
+        subtitle: { zh: '支持全内网物理断网机房、企业专属 VPC 与混合渐进接入，附显存基线与端口矩阵', en: 'Air-gapped on-premises, dedicated VPC, and hybrid onboarding with sizing and port matrices' },
+        toc: { zh: ['三种部署形态', '内网端口与显存基线矩阵', '离线 OCI 验签与 Docker / Helm 启动'], en: ['Deployment Topologies', 'Port & Sizing Baseline', 'Offline Cosign & Bootstrap'] },
+        body: {
+          zh: `
+            <h2 id="sec-0">三种部署形态</h2>
+            <ul>
+              <li><strong>全内网物理断网机房（Air-Gapped On-Premise）</strong>：推理引擎、LoRA、嵌入/重排模型、Context Gateway 与控制面全量运行在客户机房服务器中，零外网出站连接。</li>
+              <li><strong>企业专属云账号（Dedicated VPC）</strong>：部署在客户自有 AWS / 阿里云 / 腾讯云 VPC 内，网络出口完全受客户安全组与 KMS 管控。</li>
+              <li><strong>混合渐进代理（Local Proxy / MCP）</strong>：仍作为五部分一体交付的渐进接入入口（非独立拆分版本），适合已有工作流先接入记忆治理与回执审计，再平滑切至本地模型。</li>
+            </ul>
+            <h2 id="sec-1">内网端口与显存基线矩阵</h2>
+            <p>规划物理断网或 VPC 安全组时，仅需放通以下内网端口（默认不开放任何公网出站）：</p>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs font-mono border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">服务组件</th><th scope="col" class="p-2.5 text-left">端口 / 协议</th><th scope="col" class="p-2.5 text-left">资源与隔离要求</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-bold">Data Plane (Harness API)</td><td class="p-2.5">8080 / mTLS (HTTPS)</td><td class="p-2.5">面向内网应用，与控制面物理隔离</td></tr>
+                <tr><td class="p-2.5 font-bold">Control Plane (Console UI)</td><td class="p-2.5">8443 / OIDC + HTTPS</td><td class="p-2.5">仅管理员网段可达，单向同步签名策略快照</td></tr>
+                <tr><td class="p-2.5 font-bold">Inference + Multi-LoRA + Rerank</td><td class="p-2.5">内部回环 / Unix Socket</td><td class="p-2.5">单卡/双卡 GPU 显存预算含底座 + Embedding/Rerank + LRU LoRA 槽位</td></tr>
+              </tbody>
+            </table></div>
+            <h2 id="sec-2">离线 OCI 验签与 Docker / Helm 启动</h2>
+            <p>所有离线镜像必须锁定不可变 <code>@sha256:</code> Digest 并通过 <code>Cosign</code> 验签，支持单机 <code>docker-compose.yml</code> 与 Kubernetes Helm 两种形态：</p>
+            <div class="code-box"><code># 1. 验证不可变镜像 Digest 签名与 SBOM 清单
+$ cosign verify --key spmos-release.pub \\
+    registry.internal.corp/spmos/kernel@sha256:7d9a...4e21
+
+# 2. 环境预检与单机 Compose / K8s Helm 启动
+$ spmos-ctl preflight --air-gapped --check-gpu --check-kms
+$ docker compose -f deploy/docker-compose.airgapped.yml up -d
+# 或使用 Helm 部署至隔离命名空间：
+$ helm install spmos-os ./charts/spmos-sovereign \\
+    --namespace spmos-dataplane --create-namespace \\
+    --set perimeter.airGapped=true --set controlPlane.isolated=true</code></div>
+          `,
+          en: `
+            <h2 id="sec-0">Deployment Topologies</h2>
+            <ul>
+              <li><strong>Air-Gapped On-Premise</strong>: Full weights, LoRA adapters, dedicated embedding/reranking models, Context Gateway, and control plane run inside your server room with zero outbound traffic.</li>
+              <li><strong>Dedicated Customer VPC</strong>: Deployed inside your own AWS / GCP / Azure / Alibaba VPC under your security groups and KMS keys.</li>
+              <li><strong>Hybrid Local Proxy / MCP</strong>: Serves as a gradual onboarding path within the unified five-part product (not a fragmented standalone SKU), letting existing workflows adopt governed memory and receipts before switching inference locally.</li>
+            </ul>
+            <h2 id="sec-1">Port &amp; Sizing Baseline</h2>
+            <p>For air-gapped or VPC firewall rules, only internal ports are required (zero public egress):</p>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs font-mono border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">Component</th><th scope="col" class="p-2.5 text-left">Port / Protocol</th><th scope="col" class="p-2.5 text-left">Isolation &amp; Resource Notes</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-bold">Data Plane (Harness API)</td><td class="p-2.5">8080 / mTLS (HTTPS)</td><td class="p-2.5">Internal app traffic; isolated from Control Plane</td></tr>
+                <tr><td class="p-2.5 font-bold">Control Plane (Console UI)</td><td class="p-2.5">8443 / OIDC + HTTPS</td><td class="p-2.5">Admin subnet only; one-way signed policy snapshot sync</td></tr>
+                <tr><td class="p-2.5 font-bold">Inference + Multi-LoRA + Rerank</td><td class="p-2.5">Loopback / Unix Socket</td><td class="p-2.5">VRAM budget covers base weights + Embedding/Reranker + LRU LoRA slots</td></tr>
+              </tbody>
+            </table></div>
+            <h2 id="sec-2">Offline Cosign &amp; Bootstrap</h2>
+            <p>Pin immutable <code>@sha256:</code> image digests and verify with <code>Cosign</code> before launching via single-node Docker Compose or Kubernetes Helm:</p>
+            <div class="code-box"><code># 1. Verify immutable digest signature &amp; SBOM
+$ cosign verify --key spmos-release.pub \\
+    registry.internal.corp/spmos/kernel@sha256:7d9a...4e21
+
+# 2. Preflight &amp; launch (Docker Compose or Helm)
+$ spmos-ctl preflight --air-gapped --check-gpu --check-kms
+$ docker compose -f deploy/docker-compose.airgapped.yml up -d
+# Or Kubernetes Helm with isolated namespaces:
+$ helm install spmos-os ./charts/spmos-sovereign \\
+    --namespace spmos-dataplane --create-namespace \\
+    --set perimeter.airGapped=true --set controlPlane.isolated=true</code></div>
+          `
+        }
+      },
+
+      'lora-training': {
+        group: { zh: '部署与训练', en: 'Deployment' },
+        title: { zh: '客户环境内 LoRA 微调与热更新', en: 'In-Customer LoRA Adaptation & Hot-Swap' },
+        subtitle: { zh: '只把工作方式、输出格式与工具习惯训进 LoRA，热插拔更新与一键回滚', en: 'Encode workflows, schemas, and tool habits into hot-swappable LoRA adapters with instant rollback' },
+        toc: { zh: ['什么进入 LoRA，什么绝不进入', 'Multi-LoRA 显存热挂载配置', '零停机灰度更新与回滚'], en: ['What Belongs in LoRA', 'Multi-LoRA Serving Manifest', 'Zero-Downtime Updates & Rollback'] },
+        body: {
+          zh: `
+            <h2 id="sec-0">什么进入 LoRA，什么绝不进入</h2>
+            <ul>
+              <li><strong>进入 LoRA（静态能力）</strong>：企业公文/客服语气、严苛 JSON/报关单/质检表字段格式、内部工具调用语法与多步推理风格。</li>
+              <li><strong>绝不进入 LoRA（动态事实）</strong>：最新费率、海关税则修订、人事制度、客户合同条款与临时通知——全部由企业知识库与记忆治理层在运行时动态注入。</li>
+            </ul>
+            <h2 id="sec-1">Multi-LoRA 显存热挂载配置</h2>
+            <p>SPMOS 推理层兼容 vLLM / SGLang Multi-LoRA 架构，单一本地底座通过 LRU 显存槽位同时挂载多个部门适配器，按命名空间动态路由：</p>
+            <div class="code-box"><code># /etc/spmos/lora-registry.yaml
+base_model: "local://weights/open-instruct-fp8"
+serving_engine: "vllm-multi-lora"
+vram_lru_slots: 8
+adapters:
+  - id: "finance-draft-v1.4"
+    namespace: "dept/finance"
+    strict_json_schema: true
+  - id: "aftersales-tone-v2.0"
+    namespace: "dept/support"
+    hot_swap_p99_ms: 85</code></div>
+            <h2 id="sec-2">零停机灰度更新与回滚</h2>
+            <p>当企业新增表单模板或调整工作方式时，在客户环境内增量产出新版本 <code>.safetensors</code> 适配器并执行灰度切换；若评测指标波动，可秒级回滚至上一稳定版本：</p>
+            <div class="code-box"><code>$ spmos-ctl lora register --id finance-draft-v1.5 --path /mnt/vault/adapters/fin_v15
+$ spmos-ctl lora promote  --namespace dept/finance --adapter finance-draft-v1.5 --canary 20%
+$ spmos-ctl lora rollback --namespace dept/finance --to finance-draft-v1.4</code></div>
+          `,
+          en: `
+            <h2 id="sec-0">What Belongs in LoRA</h2>
+            <ul>
+              <li><strong>Inside LoRA (Static Skills)</strong>: Company dialect, strict JSON/form/report schemas, and internal tool-calling syntax.</li>
+              <li><strong>Outside LoRA (Dynamic Truth)</strong>: Tariffs, SOPs, contract terms, and client states—always grounded dynamically via Enterprise Knowledge and Memory Governance.</li>
+            </ul>
+            <h2 id="sec-1">Multi-LoRA Serving Manifest</h2>
+            <p>SPMOS serving is compatible with vLLM / SGLang Multi-LoRA engines, managing concurrent departmental adapters via LRU VRAM slots and per-namespace routing:</p>
+            <div class="code-box"><code># /etc/spmos/lora-registry.yaml
+base_model: "local://weights/open-instruct-fp8"
+serving_engine: "vllm-multi-lora"
+vram_lru_slots: 8
+adapters:
+  - id: "finance-draft-v1.4"
+    namespace: "dept/finance"
+    strict_json_schema: true
+  - id: "aftersales-tone-v2.0"
+    namespace: "dept/support"
+    hot_swap_p99_ms: 85</code></div>
+            <h2 id="sec-2">Zero-Downtime Updates &amp; Rollback</h2>
+            <p>When workflows evolve, register the updated <code>.safetensors</code> adapter inside your environment, canary-promote without downtime, or roll back instantly:</p>
+            <div class="code-box"><code>$ spmos-ctl lora register --id finance-draft-v1.5 --path /mnt/vault/adapters/fin_v15
+$ spmos-ctl lora promote  --namespace dept/finance --adapter finance-draft-v1.5 --canary 20%
+$ spmos-ctl lora rollback --namespace dept/finance --to finance-draft-v1.4</code></div>
+          `
+        }
+      },
+
+      knowledge: {
+        group: { zh: '核心子系统', en: 'Core Subsystems' },
+        title: { zh: '企业知识挂载 (Enterprise Knowledge Grounding)', en: 'Enterprise Knowledge Grounding' },
+        subtitle: { zh: '无需推翻重建知识库：只读增量连接器 + 原生 ACL 权限围栏', en: 'Zero-rebuild read-only connectors with native index-level ACL fencing' },
+        toc: { zh: ['只读连接器与增量索引', '行级与部门级 ACL 权限围栏', '连接器配置示例'], en: ['Read-Only Connectors', 'Index-Level ACL Fencing', 'Connector Spec'] },
+        body: {
+          zh: `
+            <h2 id="sec-0">只读连接器与增量索引</h2>
+            <p>SPMOS 不要求企业重建一套新的文档管理系统。通过只读增量连接器直接挂载既有数据源（内网 NAS、SharePoint、Confluence、ERP 单证表、只读 SQL 视图），文档修订后自动触发增量索引更新，无需重启推理服务。</p>
+            <h2 id="sec-1">行级与部门级 ACL 权限围栏</h2>
+            <p>知识检索在进入 <code>Agent Harness</code> 上下文前，强制校验当前调用用户的 OIDC / LDAP 身份组。财务部与人事部的机密制度在检索索引层即执行租户与角色围栏过滤（Fenced, not post-filtered），确保越权片段绝不进入模型上下文。</p>
+            <h2 id="sec-2">连接器配置示例</h2>
+            <div class="code-box"><code># /etc/spmos/kb-connectors.yaml
+connectors:
+  - name: "internal-sop-nas"
+    type: "smb_readonly"
+    path: "\\\\fileserver.lan\\company_sop"
+    sync_interval: "5m"
+    inherit_acl: true
+  - name: "customs-tariff-db"
+    type: "postgres_readonly_view"
+    view: "v_active_hs_tariffs"
+    citation_field: "tariff_doc_id"</code></div>
+          `,
+          en: `
+            <h2 id="sec-0">Read-Only Connectors</h2>
+            <p>SPMOS mounts directly alongside your existing NAS, SharePoint, Confluence, ERP document stores, and read-only SQL views. Incremental indexing reflects document edits within minutes with zero retraining.</p>
+            <h2 id="sec-1">Index-Level ACL Fencing</h2>
+            <p>Every retrieval query enforces tenant and OIDC/LDAP group fences inside the retrieval index itself (fenced, not post-filtered)—confidential HR or finance documents never enter unauthorized prompt contexts.</p>
+            <h2 id="sec-2">Connector Spec</h2>
+            <div class="code-box"><code># /etc/spmos/kb-connectors.yaml
+connectors:
+  - name: "internal-sop-nas"
+    type: "smb_readonly"
+    path: "\\\\fileserver.lan\\company_sop"
+    sync_interval: "5m"
+    inherit_acl: true
+  - name: "customs-tariff-db"
+    type: "postgres_readonly_view"
+    view: "v_active_hs_tariffs"
+    citation_field: "tariff_doc_id"</code></div>
+          `
+        }
+      },
+
+      memory: {
+        group: { zh: '核心子系统', en: 'Core Subsystems' },
+        title: { zh: '记忆治理 (Context Gateway / Memory Governance)', en: 'Memory Governance (Context Gateway)' },
+        subtitle: { zh: '血统权威阶梯、隔离环晋升、三级召回基准与 Web Crypto 真 HMAC-SHA256 验签沙箱', en: 'Provenance ladder, Quarantine Ring, tiered recall benchmarks, and live Web Crypto HMAC-SHA256 verifier' },
+        toc: { zh: ['核心治理契约', '三级召回基准 (Fast / Auto / Deep)', 'Web Crypto 真 HMAC-SHA256 验签沙箱'], en: ['Governance Contracts', 'Tiered Recall Benchmarks', 'Live Web Crypto HMAC Verifier'] },
+        body: {
+          zh: `
+            <h2 id="sec-0">核心治理契约</h2>
+            <ul>
+              <li><strong>无凭证即拒用（Fail-Closed）</strong>：没有可核来源的记忆片段不会被当作已知使用，也不会拿去编造，网关返回 <code>UNKNOWN + gate_reason</code> 并留痕。</li>
+              <li><strong>血统权威阶梯（Provenance Ladder）</strong>：每条记忆写入即盖章 <code>user &gt; assistant &gt; derived</code>，冲突按权威等级裁决，模型绝无法覆盖人工确认的事实。</li>
+              <li><strong>隔离环与版本演化（Quarantine Ring）</strong>：Agent 自动捕获的环境上下文先进入隔离环质量校验，合格后方可晋升主记忆池；规则变更保留替代历史与依据。</li>
+              <li><strong>签名抹除（Cryptographic Purge）</strong>：调用 <code>POST /v2/purge</code> 删除敏感记忆后返回 <code>HMAC-SHA256</code> 签名证明，同代记忆永不复用旧 ID。</li>
+            </ul>
+            <h2 id="sec-1">三级召回基准 (Fast / Auto / Deep)</h2>
+            <p><code>fast</code> 路径完全使用专用嵌入与交叉编码重排模型（0 生成 LLM 消耗，典型延迟 ~3 ms）；<code>auto</code> 仅在低置信度查询时按需升级至多轮深度取证：</p>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs font-mono border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">Depth</th><th scope="col" class="p-2.5 text-left">无据拒答</th><th scope="col" class="p-2.5 text-left">有据命中</th><th scope="col" class="p-2.5 text-left">典型延迟 / 生成消耗</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-bold text-spmos-orange">fast</td><td class="p-2.5">23 / 23</td><td class="p-2.5">15 / 15</td><td class="p-2.5">~3 ms（0 生成 Token）</td></tr>
+                <tr><td class="p-2.5 font-bold">auto (default)</td><td class="p-2.5">全部通过</td><td class="p-2.5">全部通过</td><td class="p-2.5">~3.5 ms（按置信度自适应）</td></tr>
+                <tr><td class="p-2.5 font-bold">deep</td><td class="p-2.5">全部通过</td><td class="p-2.5">全部通过</td><td class="p-2.5">~1.3 s（多轮深度取证）</td></tr>
+              </tbody>
+            </table></div>
+            <h2 id="sec-2">Web Crypto 真 HMAC-SHA256 验签沙箱</h2>
+            <p>下方沙箱使用浏览器原生 <code>crypto.subtle</code> 计算真实 HMAC-SHA256 摘要，且严格分离 <code>knowledge_citations</code> 与 <code>memory_provenance</code> 字段：</p>
+            <div id="hmac-widget"></div>
+          `,
+          en: `
+            <h2 id="sec-0">Governance Contracts</h2>
+            <ul>
+              <li><strong>Fail-Closed Refusal</strong>: Unverified memories are never treated as known or confabulated; the gate emits <code>UNKNOWN + gate_reason</code> and logs the refusal.</li>
+              <li><strong>Provenance Ladder</strong>: Stamped <code>user &gt; assistant &gt; derived</code> at write time; model drafts can never override human-verified records.</li>
+              <li><strong>Quarantine Ring &amp; Versioned Evolution</strong>: Ambient captures stay isolated until quality-checked; updates preserve superseded history and evidence basis.</li>
+              <li><strong>Cryptographic Purge</strong>: <code>POST /v2/purge</code> returns an <code>HMAC-SHA256</code> proof and permanently retires purged IDs within the memory generation.</li>
+            </ul>
+            <h2 id="sec-1">Tiered Recall Benchmarks</h2>
+            <p>The <code>fast</code> path uses dedicated dense embedding + cross-encoder reranking with zero generative LLM tokens (~3 ms). Default <code>auto</code> escalates only low-confidence queries to <code>deep</code> multi-round evidence collection:</p>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs font-mono border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">Depth</th><th scope="col" class="p-2.5 text-left">Unanswerable Refused</th><th scope="col" class="p-2.5 text-left">Answerable Hit</th><th scope="col" class="p-2.5 text-left">Latency / LLM Spend</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-bold text-spmos-orange">fast</td><td class="p-2.5">23 / 23</td><td class="p-2.5">15 / 15</td><td class="p-2.5">~3 ms (0 LLM tokens)</td></tr>
+                <tr><td class="p-2.5 font-bold">auto (default)</td><td class="p-2.5">All passed</td><td class="p-2.5">All passed</td><td class="p-2.5">~3.5 ms (adaptive)</td></tr>
+                <tr><td class="p-2.5 font-bold">deep</td><td class="p-2.5">All passed</td><td class="p-2.5">All passed</td><td class="p-2.5">~1.3 s (multi-round)</td></tr>
+              </tbody>
+            </table></div>
+            <h2 id="sec-2">Live Web Crypto HMAC Verifier</h2>
+            <p>Computes genuine <code>HMAC-SHA256</code> digests via browser <code>crypto.subtle</code> with strict separation of <code>knowledge_citations</code> and <code>memory_provenance</code>:</p>
+            <div id="hmac-widget"></div>
+          `
+        }
+      },
+
+      guardrails: {
+        group: { zh: '核心子系统', en: 'Core Subsystems' },
+        title: { zh: 'Agent Guardrails（行为约束防火墙）', en: 'Agent Guardrails (Behavior Firewall)' },
+        subtitle: { zh: '统一声明式 YAML 策略规范：ALLOW / PAUSE / CANCEL / INTERCEPT 与超时默认闭合', en: 'Unified declarative YAML policy engine: ALLOW / PAUSE / CANCEL / INTERCEPT with fail-closed timeouts' },
+        toc: { zh: ['三种干预原语', '统一声明式 Guard Policy YAML', '交互式策略与 SQL AST 调试沙箱'], en: ['Three Intervention Primitives', 'Unified Guard Policy YAML', 'Interactive Policy & SQL Simulator'] },
+        body: {
+          zh: `
+            <h2 id="sec-0">三种干预原语</h2>
+            <p>在真实企业场景中（如“财务与税务草稿可自动准备，但提交、签署和付款仍要由人来做”），提示词约束远远不够。SPMOS 在内核层对每次工具调用执行强规则拦截：</p>
+            <ul>
+              <li><strong>PAUSE（挂起确认）</strong>：冻结当前 Agent 线程，将参数快照推送审批人；人工签名放行后无缝继续，超时默认执行 <code>CANCEL</code>（Fail-Closed）。</li>
+              <li><strong>CANCEL（安全取消）</strong>：终止本次越界动作并向模型返回结构化策略原因，允许 Agent 调整方案而不中断会话。</li>
+              <li><strong>INTERCEPT（硬拦截）</strong>：针对破坏性操作（如 <code>DELETE/DROP/UPDATE</code> SQL）立即阻断并触发安全告警。</li>
+            </ul>
+            <h2 id="sec-1">统一声明式 Guard Policy YAML</h2>
+            <div class="code-box"><code>policy_version: "spmos.guard/v1"
+audit_all_decisions: true
+rules:
+  - id: "sql-readonly-guard"
+    match: { tool: "erp_execute_sql", sql_ast_not: "SELECT" }
+    action: "INTERCEPT"
+  - id: "finance-human-signoff"
+    match: { tool: "finance_submit_or_pay" }
+    action: "PAUSE"
+    approver_role: "finance_owner"
+    approval_timeout: "15m"
+    on_timeout: "CANCEL"
+  - id: "external-email-domain-check"
+    match: { tool: "send_email", recipient_domain_not_in: ["corp.internal"] }
+    action: "CANCEL"
+  - id: "sop-read-allow"
+    match: { tool: "kb_read_policy" }
+    action: "ALLOW"</code></div>
+            <h2 id="sec-2">交互式策略与 SQL AST 调试沙箱</h2>
+            <div id="guard-widget"></div>
+          `,
+          en: `
+            <h2 id="sec-0">Three Intervention Primitives</h2>
+            <p>Prompt-level safety is never enough when agents touch ERPs or finances—tax and finance drafts are automated, while submission, signing, and payments remain human-only:</p>
+            <ul>
+              <li><strong>PAUSE</strong>: Suspends the agent thread and routes a payload snapshot to a human approver; resumes seamlessly once signed, or fails closed to <code>CANCEL</code> on timeout.</li>
+              <li><strong>CANCEL</strong>: Safely aborts an out-of-policy call and feeds the structured policy reason back to Harness so the agent can adjust.</li>
+              <li><strong>INTERCEPT</strong>: Hard-blocks destructive calls (e.g., non-SELECT SQL mutations) and triggers an audit alert.</li>
+            </ul>
+            <h2 id="sec-1">Unified Guard Policy YAML</h2>
+            <div class="code-box"><code>policy_version: "spmos.guard/v1"
+audit_all_decisions: true
+rules:
+  - id: "sql-readonly-guard"
+    match: { tool: "erp_execute_sql", sql_ast_not: "SELECT" }
+    action: "INTERCEPT"
+  - id: "finance-human-signoff"
+    match: { tool: "finance_submit_or_pay" }
+    action: "PAUSE"
+    approver_role: "finance_owner"
+    approval_timeout: "15m"
+    on_timeout: "CANCEL"
+  - id: "external-email-domain-check"
+    match: { tool: "send_email", recipient_domain_not_in: ["corp.internal"] }
+    action: "CANCEL"
+  - id: "sop-read-allow"
+    match: { tool: "kb_read_policy" }
+    action: "ALLOW"</code></div>
+            <h2 id="sec-2">Interactive Policy &amp; SQL Simulator</h2>
+            <div id="guard-widget"></div>
+          `
+        }
+      },
+
+      harness: {
+        group: { zh: '核心子系统', en: 'Core Subsystems' },
+        title: { zh: '运转层 (Agent Harness)', en: 'Agent Harness (Runtime Layer)' },
+        subtitle: { zh: '双平面隔离、循证上下文压缩、循环预算与 OpenTelemetry / SIEM 配置', en: 'Dual-plane isolation, continuity-proven compression, loop budgets, and OTel/SIEM configuration' },
+        toc: { zh: ['双平面爆炸半径隔离', '循证上下文压缩与循环控制', 'Harness 运行时配置示例'], en: ['Dual-Plane Isolation', 'Compression & Loop Budgets', 'Harness Runtime Config'] },
+        body: {
+          zh: `
+            <h2 id="sec-0">双平面爆炸半径隔离</h2>
+            <p>SPMOS 将<strong>控制面（Console Plane）</strong>与<strong>请求数据面（Data Plane）</strong>彻底解耦。账号、密钥与 Guard 策略仅通过单向签名快照同步至数据面——即使控制台进入维护或离线，已签发密钥与本地推理仍持续服务。</p>
+            <h2 id="sec-1">循证上下文压缩与循环控制</h2>
+            <p>Harness 仅在已准入证据完整覆盖被移除对话区段时才执行压缩（生产抽样中可削减约 85% 可移除工具噪声），检索为空或降级时完整保留原始请求；同时通过最大轮次预算与幂等重试防止多轮死循环。</p>
+            <h2 id="sec-2">Harness 运行时配置示例</h2>
+            <div class="code-box"><code># /etc/spmos/harness.yaml
+loop:
+  max_turns: 8
+  tool_retry_limit: 2
+  eval_contract: "match_lora_training_harness"
+compression:
+  mode: "continuity_proven_only"
+  max_tool_output_tokens: 4096
+telemetry:
+  otel_endpoint: "http://siem.internal.corp:4317"
+  syslog_facility: "local4"
+  export_signed_receipts: true</code></div>
+          `,
+          en: `
+            <h2 id="sec-0">Dual-Plane Isolation</h2>
+            <p>The <strong>Control Plane</strong> (accounts, keys, policies) and <strong>Request Data Plane</strong> share nothing critical. Policies sync one-way as signed snapshots—configured keys and local inference keep serving even if the console is offline.</p>
+            <h2 id="sec-1">Compression &amp; Loop Budgets</h2>
+            <p>Harness trims verbose tool outputs (~85% removable tool noise in production samples) only when admitted evidence covers the removed span; empty or degraded recall preserves the full request. Step budgets and idempotent retries prevent runaway loops.</p>
+            <h2 id="sec-2">Harness Runtime Config</h2>
+            <div class="code-box"><code># /etc/spmos/harness.yaml
+loop:
+  max_turns: 8
+  tool_retry_limit: 2
+  eval_contract: "match_lora_training_harness"
+compression:
+  mode: "continuity_proven_only"
+  max_tool_output_tokens: 4096
+telemetry:
+  otel_endpoint: "http://siem.internal.corp:4317"
+  syslog_facility: "local4"
+  export_signed_receipts: true</code></div>
+          `
+        }
+      },
+
+      integration: {
+        group: { zh: '协议、API 与 CLI', en: 'Integration' },
+        title: { zh: '代理、Local Proxy 与 MCP 接入参考', en: 'Proxy, Local Proxy & MCP Reference' },
+        subtitle: { zh: '默认全部指向客户边界内网端点：多语言 SDK、Local Proxy 与 MCP 5 工具完整参数 Schema', en: 'Customer-boundary endpoints by default: multi-language SDKs, Local Proxy, and 5 MCP tool schemas' },
+        toc: { zh: ['方式 1: 客户内网 / VPC 代理（多语言 SDK）', '方式 2: Local Proxy（密钥不出本机）', '方式 3: MCP 协议与 5 大工具 Schema'], en: ['Path 1: Customer-Boundary Proxy (SDKs)', 'Path 2: Local Proxy (Keys Stay Local)', 'Path 3: MCP Server & 5 Tool Schemas'] },
+        body: {
+          zh: `
+            <div class="my-4 p-3.5 rounded-sm border border-emerald-500/40 bg-emerald-500/5 text-xs">
+              <strong>数据驻留说明：</strong>下方所有默认端点均指向<strong>客户边界内网/专属 VPC 地址</strong>（如 <code>https://spmos.internal.corp</code>），确保模型、资料与记忆零出境。若需兼容历史托管 <code>SPM-Polaris</code> 环境，仅需替换为历史托管网关地址即可。
+            </div>
+            <h2 id="sec-0">方式 1: 客户内网 / VPC 代理（多语言 SDK）</h2>
+            <p>既有使用 OpenAI 或 Anthropic SDK 的业务应用仅需修改 <code>base_url</code> 与 <code>api_key</code> 两行代码，即可接入完整 SPMOS 五位一体内核：</p>
+            <div id="sdk-tabs-widget"></div>
+            <h2 id="sec-1">方式 2: Local Proxy（密钥不出本机）</h2>
+            <p>适合需要渐进演进或将上游密钥严格留在开发机/边缘节点本地的团队，记忆网关仍指向客户内网地址：</p>
+            <div class="code-box"><code>$ spm-local-proxy \\
+    --upstream http://127.0.0.1:8000/v1 \\
+    --gateway https://spmos.internal.corp/memory \\
+    --listen 127.0.0.1:8787</code></div>
+            <h2 id="sec-2">方式 3: MCP 协议与 5 大工具 Schema</h2>
+            <p>在 Claude Code / Cursor 的 <code>mcp.json</code> 中挂载内网 MCP 端点后，自动暴露 5 个受治理工具：</p>
+            <div class="code-box"><code>{
+  "mcpServers": {
+    "spmos": {
+      "url": "https://spmos.internal.corp/mcp",
+      "headers": { "Authorization": "Bearer $SPMOS_INTERNAL_KEY" }
+    }
+  }
+}</code></div>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs font-mono border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">MCP Tool</th><th scope="col" class="p-2.5 text-left">核心输入参数</th><th scope="col" class="p-2.5 text-left">返回与治理契约</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-bold text-spmos-orange">remember</td><td class="p-2.5"><code>{ content, namespace, source_type }</code></td><td class="p-2.5">默认进入隔离环并打血统戳，返回 <code>memory_id</code></td></tr>
+                <tr><td class="p-2.5 font-bold text-spmos-orange">recall</td><td class="p-2.5"><code>{ query, depth: "fast|auto|deep" }</code></td><td class="p-2.5">返回带出处证据；无证据返回 <code>UNKNOWN + gate_reason</code></td></tr>
+                <tr><td class="p-2.5 font-bold text-spmos-orange">read</td><td class="p-2.5"><code>{ memory_id }</code></td><td class="p-2.5">逐字节精确读取原始记忆与演化历史</td></tr>
+                <tr><td class="p-2.5 font-bold text-spmos-orange">delete</td><td class="p-2.5"><code>{ memory_id, reason }</code></td><td class="p-2.5">永久抹除并返回 <code>HMAC-SHA256</code> 签名证明</td></tr>
+                <tr><td class="p-2.5 font-bold text-spmos-orange">status</td><td class="p-2.5"><code>{ namespace? }</code></td><td class="p-2.5">查询租户命名空间隔离状态与治理开关</td></tr>
+              </tbody>
+            </table></div>
+          `,
+          en: `
+            <div class="my-4 p-3.5 rounded-sm border border-emerald-500/40 bg-emerald-500/5 text-xs">
+              <strong>Data Residency:</strong> All default endpoints below target your <strong>internal customer-boundary address</strong> (<code>https://spmos.internal.corp</code>), ensuring zero data egress. Legacy <code>SPM-Polaris</code> hosted compatibility simply swaps the base URL.
+            </div>
+            <h2 id="sec-0">Path 1: Customer-Boundary Proxy (SDKs)</h2>
+            <p>Existing OpenAI or Anthropic applications require only two lines changed to route through the full five-part SPMOS kernel:</p>
+            <div id="sdk-tabs-widget"></div>
+            <h2 id="sec-1">Path 2: Local Proxy (Keys Stay Local)</h2>
+            <p>Ideal for gradual migration where upstream credentials remain strictly on the local machine while governed memory stays inside your VPC:</p>
+            <div class="code-box"><code>$ spm-local-proxy \\
+    --upstream http://127.0.0.1:8000/v1 \\
+    --gateway https://spmos.internal.corp/memory \\
+    --listen 127.0.0.1:8787</code></div>
+            <h2 id="sec-2">Path 3: MCP Server &amp; 5 Tool Schemas</h2>
+            <p>Configure Claude Code or Cursor <code>mcp.json</code> against your internal MCP endpoint to expose 5 governed tools:</p>
+            <div class="code-box"><code>{
+  "mcpServers": {
+    "spmos": {
+      "url": "https://spmos.internal.corp/mcp",
+      "headers": { "Authorization": "Bearer $SPMOS_INTERNAL_KEY" }
+    }
+  }
+}</code></div>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs font-mono border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">MCP Tool</th><th scope="col" class="p-2.5 text-left">Input Schema</th><th scope="col" class="p-2.5 text-left">Response &amp; Contract</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-bold text-spmos-orange">remember</td><td class="p-2.5"><code>{ content, namespace, source_type }</code></td><td class="p-2.5">Writes to Quarantine Ring with provenance stamp; returns <code>memory_id</code></td></tr>
+                <tr><td class="p-2.5 font-bold text-spmos-orange">recall</td><td class="p-2.5"><code>{ query, depth: "fast|auto|deep" }</code></td><td class="p-2.5">Returns cited evidence, or fail-closed <code>UNKNOWN + gate_reason</code></td></tr>
+                <tr><td class="p-2.5 font-bold text-spmos-orange">read</td><td class="p-2.5"><code>{ memory_id }</code></td><td class="p-2.5">Byte-exact read of original record &amp; superseded history</td></tr>
+                <tr><td class="p-2.5 font-bold text-spmos-orange">delete</td><td class="p-2.5"><code>{ memory_id, reason }</code></td><td class="p-2.5">Permanent erasure returning signed <code>HMAC-SHA256</code> proof</td></tr>
+                <tr><td class="p-2.5 font-bold text-spmos-orange">status</td><td class="p-2.5"><code>{ namespace? }</code></td><td class="p-2.5">Inspects namespace fence health &amp; governance flags</td></tr>
+              </tbody>
+            </table></div>
+          `
+        }
+      },
+
+      'api-reference': {
+        group: { zh: '协议、API 与 CLI', en: 'Integration' },
+        title: { zh: 'REST API 规范与错误码', en: 'REST API Reference & Error Codes' },
+        subtitle: { zh: '自定义治理请求头、POST /v2/purge 抹除协议、gate_reason 枚举与 HTTP 状态码', en: 'Custom governance headers, POST /v2/purge schema, gate_reason enums, and HTTP status codes' },
+        toc: { zh: ['自定义治理请求头与回执扩展', 'POST /v2/purge 签名抹除接口', 'gate_reason 枚举与 HTTP 错误码'], en: ['Governance Headers & Receipt Fields', 'POST /v2/purge Endpoint', 'gate_reason & HTTP Status Codes'] },
+        body: {
+          zh: `
+            <h2 id="sec-0">自定义治理请求头与回执扩展</h2>
+            <p>向 <code>POST /v1/chat/completions</code> 发起请求时，可通过以下标准扩展头控制命名空间隔离与召回深度：</p>
+            <ul>
+              <li><code>X-SPMOS-Namespace</code>：指定租户与部门命名空间（如 <code>dept/finance</code>），触发索引层 ACL 围栏与对应 LoRA 热路由。</li>
+              <li><code>X-SPMOS-Recall-Depth</code>：可选 <code>fast</code> | <code>auto</code>（默认）| <code>deep</code>。</li>
+              <li>响应扩展体 <code>x_spm_receipt</code>：包含 <code>knowledge_citations</code>、<code>memory_provenance</code>、<code>guard_verdict</code> 与 <code>hmac_sha256</code>。</li>
+            </ul>
+            <h2 id="sec-1">POST /v2/purge 签名抹除接口</h2>
+            <div class="code-box"><code>POST /v2/purge HTTP/1.1
+Host: spmos.internal.corp
+Authorization: Bearer $SPMOS_ADMIN_KEY
+Content-Type: application/json
+
+{ "namespace": "dept/finance", "memory_ids": ["mem_obs_408"], "reason": "gdpr_retention_expiry" }
+
+# 200 OK Response:
+{
+  "purged_count": 1,
+  "retired_ids": ["mem_obs_408"],
+  "kid": "spmos-kms-2026-q4",
+  "signature": "hmac-sha256:4a91f0c8...d2b3"
+}</code></div>
+            <h2 id="sec-2">gate_reason 枚举与 HTTP 错误码</h2>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs font-mono border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">Code / Enum</th><th scope="col" class="p-2.5 text-left">含义与客户端处理建议</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-bold text-amber-600 dark:text-amber-400">no_candidate / acl_fenced</td><td class="p-2.5"><code>UNKNOWN</code> 闸门原因：无匹配证据或当前角色无权限，应向上游人工升级而非重试编造</td></tr>
+                <tr><td class="p-2.5 font-bold text-red-500">403 GUARD_INTERCEPTED</td><td class="p-2.5">Agent Guardrails 硬拦截高危工具调用，响应附带 <code>audit_log_id</code></td></tr>
+                <tr><td class="p-2.5 font-bold text-amber-500">202 GUARD_PAUSED</td><td class="p-2.5">动作已挂起等待人工审批，返回 <code>approval_ticket_id</code> 供轮询或 Webhook 回调</td></tr>
+                <tr><td class="p-2.5 font-bold">503 CACHE_FAIL_CLOSED</td><td class="p-2.5">缓存/限流层故障安全闭合；权威记忆未受损，按指数退避重试</td></tr>
+              </tbody>
+            </table></div>
+          `,
+          en: `
+            <h2 id="sec-0">Governance Headers &amp; Receipt Fields</h2>
+            <p>Control namespace fencing and recall depth on <code>POST /v1/chat/completions</code>:</p>
+            <ul>
+              <li><code>X-SPMOS-Namespace</code>: Selects tenant/department fence (e.g., <code>dept/finance</code>) and routes to its bound LoRA adapter.</li>
+              <li><code>X-SPMOS-Recall-Depth</code>: <code>fast</code> | <code>auto</code> (default) | <code>deep</code>.</li>
+              <li>Response extension <code>x_spm_receipt</code>: Separately enumerates <code>knowledge_citations</code>, <code>memory_provenance</code>, <code>guard_verdict</code>, and <code>hmac_sha256</code>.</li>
+            </ul>
+            <h2 id="sec-1">POST /v2/purge Endpoint</h2>
+            <div class="code-box"><code>POST /v2/purge HTTP/1.1
+Host: spmos.internal.corp
+Authorization: Bearer $SPMOS_ADMIN_KEY
+Content-Type: application/json
+
+{ "namespace": "dept/finance", "memory_ids": ["mem_obs_408"], "reason": "retention_expiry" }
+
+# 200 OK Response:
+{
+  "purged_count": 1,
+  "retired_ids": ["mem_obs_408"],
+  "kid": "spmos-kms-2026-q4",
+  "signature": "hmac-sha256:4a91f0c8...d2b3"
+}</code></div>
+            <h2 id="sec-2">gate_reason &amp; HTTP Status Codes</h2>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs font-mono border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">Code / Enum</th><th scope="col" class="p-2.5 text-left">Meaning &amp; Client Handling</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-bold text-amber-600 dark:text-amber-400">no_candidate / acl_fenced</td><td class="p-2.5"><code>UNKNOWN</code> gate reason: no supporting proof or role lacks ACL; escalate to human</td></tr>
+                <tr><td class="p-2.5 font-bold text-red-500">403 GUARD_INTERCEPTED</td><td class="p-2.5">Hard-blocked by Agent Guardrails; inspect <code>audit_log_id</code></td></tr>
+                <tr><td class="p-2.5 font-bold text-amber-500">202 GUARD_PAUSED</td><td class="p-2.5">Suspended pending human sign-off; track via <code>approval_ticket_id</code></td></tr>
+                <tr><td class="p-2.5 font-bold">503 CACHE_FAIL_CLOSED</td><td class="p-2.5">Rate-limit cache failed closed; authoritative memory intact—retry with backoff</td></tr>
+              </tbody>
+            </table></div>
+          `
+        }
+      },
+
+      'cli-troubleshooting': {
+        group: { zh: '协议、API 与 CLI', en: 'Integration' },
+        title: { zh: 'CLI 参考与故障排查 (Troubleshooting)', en: 'CLI Reference & Troubleshooting' },
+        subtitle: { zh: 'spmos-ctl 运维命令集、离线回执验签与高频异常排查 SOP', en: 'spmos-ctl operational commands, offline receipt verification, and production troubleshooting SOPs' },
+        toc: { zh: ['spmos-ctl 核心命令参考', '离线 HMAC 回执验签 CLI', '高频生产故障排查 SOP'], en: ['spmos-ctl Command Reference', 'Offline Receipt Verification CLI', 'Production Troubleshooting SOPs'] },
+        body: {
+          zh: `
+            <h2 id="sec-0">spmos-ctl 核心命令参考</h2>
+            <div class="code-box"><code>$ spmos-ctl preflight --air-gapped --check-gpu --check-kms   # 部署前硬件、断网与密钥预检
+$ spmos-ctl kb reindex --connector internal-sop-nas          # 从权威数据源重建检索索引
+$ spmos-ctl lora list --namespace dept/finance               # 查看已挂载 LoRA 槽位与 P99 延迟
+$ spmos-ctl lora rollback --namespace dept/finance --to v1.4 # 秒级回滚至稳定适配器版本
+$ spmos-ctl guard test --policy guard.yaml --sample call.json # 离线回归测试 Guard 策略</code></div>
+            <h2 id="sec-1">离线 HMAC 回执验签 CLI</h2>
+            <p>审计人员可在物理隔离终端上使用只读公钥/KMS 密钥对导出的请求回执或抹除证明执行离线验签：</p>
+            <div class="code-box"><code>$ spmos-ctl receipt verify --key-ref kms://vault/spmos-2026-q4 --file ./audit/rcpt_01J9.json
+# Exit 0 -> VERIFIED: payload matches HMAC-SHA256 (kid=spmos-kms-2026-q4)
+# Exit 2 -> TAMPERED: digest mismatch</code></div>
+            <h2 id="sec-2">高频生产故障排查 SOP</h2>
+            <ul>
+              <li><strong>高频返回 <code>UNKNOWN</code></strong>：检查 <code>gate_reason</code>——若为 <code>acl_fenced</code>，核对调用方 OIDC 组映射；若为 <code>quarantine_pending</code>，确认新捕获记忆是否已在控制面晋升；若为 <code>no_candidate</code>，执行 <code>spmos-ctl kb reindex</code>。</li>
+              <li><strong>返回 <code>503 CACHE_FAIL_CLOSED</code></strong>：说明本地 Redis/限流缓存节点不可用。SPMOS 拒绝在无限流保护下放行，重启缓存容器后自动恢复，权威记忆库零损失。</li>
+              <li><strong>KMS 密钥轮换后验签失败</strong>：检查回执头部的 <code>kid</code> 字段，确认验签命令指定了对应历史密钥版本（SPMOS 支持多 <code>kid</code> 历史验签保留）。</li>
+            </ul>
+          `,
+          en: `
+            <h2 id="sec-0">spmos-ctl Command Reference</h2>
+            <div class="code-box"><code>$ spmos-ctl preflight --air-gapped --check-gpu --check-kms   # Hardware, air-gap &amp; KMS preflight
+$ spmos-ctl kb reindex --connector internal-sop-nas          # Rebuild index from authoritative store
+$ spmos-ctl lora list --namespace dept/finance               # Inspect VRAM LoRA slots &amp; P99 latency
+$ spmos-ctl lora rollback --namespace dept/finance --to v1.4 # Instant rollback to prior adapter
+$ spmos-ctl guard test --policy guard.yaml --sample call.json # Offline regression test for Guard YAML</code></div>
+            <h2 id="sec-1">Offline Receipt Verification CLI</h2>
+            <p>Auditors can verify exported request or purge receipts offline without touching the production data plane:</p>
+            <div class="code-box"><code>$ spmos-ctl receipt verify --key-ref kms://vault/spmos-2026-q4 --file ./audit/rcpt_01J9.json
+# Exit 0 -> VERIFIED: payload matches HMAC-SHA256 (kid=spmos-kms-2026-q4)
+# Exit 2 -> TAMPERED: digest mismatch</code></div>
+            <h2 id="sec-2">Production Troubleshooting SOPs</h2>
+            <ul>
+              <li><strong>Elevated <code>UNKNOWN</code> responses</strong>: Inspect <code>gate_reason</code>—<code>acl_fenced</code> indicates OIDC/LDAP group mismatch; <code>quarantine_pending</code> means ambient captures await promotion; <code>no_candidate</code> triggers <code>spmos-ctl kb reindex</code>.</li>
+              <li><strong><code>503 CACHE_FAIL_CLOSED</code></strong>: Local rate-limit cache is unreachable. Authoritative memory is unaffected; restart the cache service to resume traffic.</li>
+              <li><strong>Receipt verification fails after KMS rotation</strong>: Match the receipt's <code>kid</code> field against retained historical verification keys in KMS.</li>
+            </ul>
+          `
+        }
+      },
+
+      security: {
+        group: { zh: '安全与交付', en: 'Security & Delivery' },
+        title: { zh: '信任边界、威胁模型与渠道交付手册', en: 'Trust Boundary, Threat Model & Partner Runbook' },
+        subtitle: { zh: '明确边界内外、间接注入与密钥轮换威胁模型、故障降级矩阵与渠道验收签收清单', en: 'Explicit trust boundaries, indirect injection & key rotation threat model, failure matrix, and partner sign-off' },
+        toc: { zh: ['信任边界与谁无法访问你的数据', '威胁模型与故障降级矩阵', '渠道伙伴交付验收清单 (Partner Runbook)'], en: ['Trust Boundary & Zero Access', 'Threat Model & Failure Matrix', 'Channel Partner Delivery Checklist'] },
+        body: {
+          zh: `
+            <h2 id="sec-0">信任边界与谁无法访问你的数据</h2>
+            <p>参考国际头部私有化安全架构标准，SPMOS 明确定义系统信任边界（Trust Boundary）：</p>
+            <ul>
+              <li><strong>边界之内（客户完全掌控）</strong>：开源基座权重、客户专属 LoRA、企业知识库连接器、权威记忆库、KMS/HSM 签名主钥以及全部推理输入输出（节点间 mTLS 加密）。</li>
+              <li><strong>零访问方（无法接触你数据的一方）</strong>：Veridical Tech 研发与运维人员、第三方云模型厂商、以及任何其他 SPMOS 客户。你的资料绝不用于训练任何其他模型。</li>
+            </ul>
+            <h2 id="sec-1">威胁模型与故障降级矩阵</h2>
+            <p>覆盖基础设施异常、间接提示词注入、跨部门记忆投毒与密钥轮换：</p>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface font-mono border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">异常 / 威胁场景</th><th scope="col" class="p-2.5 text-left">SPMOS 确定性防御与降级动作</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-semibold">文档/工具输出含间接提示词注入</td><td class="p-2.5">Agent Guardrails 独立于模型执行 SQL AST 只读校验与策略拦截，注入文本无法绕过内核规则。</td></tr>
+                <tr><td class="p-2.5 font-semibold">跨部门记忆投毒 / 越权召回</td><td class="p-2.5">索引层 ACL 围栏 + 隔离环未晋升隔离 + <code>user &gt; assistant &gt; derived</code> 血统裁决。</td></tr>
+                <tr><td class="p-2.5 font-semibold">缓存层或检索索引宕机</td><td class="p-2.5">缓存故障安全闭合 503；索引中断显式降级返回 UNKNOWN，绝不编造，可从权威库一键重建。</td></tr>
+                <tr><td class="p-2.5 font-semibold">控制台离线 / KMS 密钥轮换</td><td class="p-2.5">数据面依托签名快照独立续跑；多 <code>kid</code> 机制保障历史回执在密钥轮换后持续可验签。</td></tr>
+              </tbody>
+            </table></div>
+            <h2 id="sec-2">渠道伙伴交付验收清单 (Partner Runbook)</h2>
+            <p>面向行业与区域渠道伙伴，在客户提供的云账号或机房完成交付时按以下 4 步闭环签收：</p>
+            <ul>
+              <li><strong>Step 1 环境预检存档</strong>：执行 <code>spmos-ctl preflight</code> 并留存离线镜像 <code>@sha256:</code> Digest 与 Cosign 验签日志。</li>
+              <li><strong>Step 2 资料分离与 LoRA 适配</strong>：严格分离“工作方式与格式样本（进 LoRA）”与“制度手册（进知识库）”，在客户环境完成微调。</li>
+              <li><strong>Step 3 护栏与凭证回归测试</strong>：通过至少 3 例无凭证记忆拒用测试与 3 例高风险动作（提交/签署/付款）拦截测试，归档 6 份签名回执。</li>
+              <li><strong>Step 4 审计交接与二线支持</strong>：配置 Syslog / OpenTelemetry 导出至客户 SIEM，交付离线验签 CLI 与热更新 SOP；渠道伙伴负责一线关系维护，Veridical Tech 提供二线架构支持。</li>
+            </ul>
+          `,
+          en: `
+            <h2 id="sec-0">Trust Boundary &amp; Zero Access</h2>
+            <p>Following enterprise sovereign security standards, SPMOS defines an explicit Trust Boundary:</p>
+            <ul>
+              <li><strong>Inside Your Boundary</strong>: Open base weights, customer LoRA adapters, KB connectors, authoritative memory store, KMS/HSM signing keys, and all mTLS-encrypted inference payloads.</li>
+              <li><strong>Zero-Access Parties</strong>: Veridical Tech engineers, third-party cloud LLM vendors, and other customers have zero access to your data or weights.</li>
+            </ul>
+            <h2 id="sec-1">Threat Model &amp; Failure Matrix</h2>
+            <p>Defends deterministically against infrastructure outages, indirect prompt injection, memory poisoning, and key rotation:</p>
+            <div class="overflow-x-auto my-4"><table class="w-full text-xs border border-spmos-border dark:border-spmos-darkborder">
+              <thead class="bg-spmos-surface dark:bg-spmos-darksurface font-mono border-b border-spmos-border dark:border-spmos-darkborder"><tr><th scope="col" class="p-2.5 text-left">Threat / Failure Scenario</th><th scope="col" class="p-2.5 text-left">Deterministic SPMOS Defense &amp; Degradation</th></tr></thead>
+              <tbody class="divide-y divide-spmos-border dark:divide-spmos-darkborder">
+                <tr><td class="p-2.5 font-semibold">Indirect Prompt Injection (KB / Tool Output)</td><td class="p-2.5">Agent Guardrails enforces SQL AST and policy rules independently of model weights; injected text cannot bypass kernel checks.</td></tr>
+                <tr><td class="p-2.5 font-semibold">Cross-Dept Memory Poisoning</td><td class="p-2.5">Index-level ACL fencing + Quarantine Ring isolation + <code>user &gt; assistant &gt; derived</code> provenance ladder.</td></tr>
+                <tr><td class="p-2.5 font-semibold">Cache or Retrieval Index Outage</td><td class="p-2.5">Cache fails closed (503); index degrades explicitly to UNKNOWN without confabulating, rebuildable from authoritative store.</td></tr>
+                <tr><td class="p-2.5 font-semibold">Console Offline / KMS Key Rotation</td><td class="p-2.5">Data Plane keeps serving via signed snapshots; multi-<code>kid</code> support keeps historical receipts verifiable across rotations.</td></tr>
+              </tbody>
+            </table></div>
+            <h2 id="sec-2">Channel Partner Delivery Checklist</h2>
+            <p>Standard 4-step sign-off runbook for industry and regional partners delivering inside customer clouds or server rooms:</p>
+            <ul>
+              <li><strong>Step 1 Preflight Archive</strong>: Run <code>spmos-ctl preflight</code> and archive immutable <code>@sha256:</code> image digests + Cosign verification logs.</li>
+              <li><strong>Step 2 Clean LoRA Separation</strong>: Keep workflow/schema samples (for LoRA) strictly separate from SOP documents (for Knowledge Grounding).</li>
+              <li><strong>Step 3 Guardrail &amp; Provenance QA</strong>: Pass at least 3 unverified-memory refusal tests and 3 high-risk action (submit/sign/pay) interception tests; archive all 6 signed receipts.</li>
+              <li><strong>Step 4 Audit Handover</strong>: Wire Syslog / OpenTelemetry to SIEM, deliver offline verification CLI &amp; hot-swap SOP; partner owns frontline customer relationship with Veridical Tech Tier-2 architecture backing.</li>
+            </ul>
+          `
+        }
+      }
+    };
+
+    const sdkExamples = {
+      python: `from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://spmos.internal.corp/v1",
+    api_key=os.environ["SPMOS_INTERNAL_KEY"],
+    default_headers={"X-SPMOS-Namespace": "dept/finance", "X-SPMOS-Recall-Depth": "auto"}
+)
+
+resp = client.chat.completions.create(model="spmos-enterprise-core", messages=messages)`,
+      typescript: `import OpenAI from "openai";
+
+const client = new OpenAI({
+  baseURL: "https://spmos.internal.corp/v1",
+  apiKey: process.env.SPMOS_INTERNAL_KEY,
+  defaultHeaders: { "X-SPMOS-Namespace": "dept/finance" }
+});
+
+const res = await client.chat.completions.create({ model: "spmos-enterprise-core", messages });`,
+      anthropic: `import anthropic
+
+client = anthropic.Anthropic(
+    base_url="https://spmos.internal.corp/v1",
+    api_key=os.environ["SPMOS_INTERNAL_KEY"],
+)
+
+msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, messages=messages)`,
+      curl: `curl https://spmos.internal.corp/v1/chat/completions \\
+  -H "Authorization: Bearer $SPMOS_INTERNAL_KEY" \\
+  -H "X-SPMOS-Namespace: dept/finance" \\
+  -H "Content-Type: application/json" \\
+  -d '{"model":"spmos-enterprise-core","messages":[{"role":"user","content":"Check Q4 SOP"}]}'`
+    };
+
+    const llmsTxtContent = `# SPMOS Documentation Index (https://docs.spmos.ai/llms.txt)
+> SPMOS by Veridical Tech, Inc.
+> Trained and run inside customer-provided environments. Self-policed, provenance-backed.
+
+## Pages
+- https://docs.spmos.ai/#/overview — Five-part unified product model & delivery principles
+- https://docs.spmos.ai/#/architecture — Stage 0 in-customer LoRA boundary + runtime decision flowchart
+- https://docs.spmos.ai/#/deployment — Air-gapped On-Prem / VPC topologies, ports, Cosign + SBOM
+- https://docs.spmos.ai/#/lora-training — Multi-LoRA serving manifest & zero-downtime hot-swap/rollback
+- https://docs.spmos.ai/#/knowledge — Read-only KB connectors with index-level ACL fencing
+- https://docs.spmos.ai/#/memory — Context Gateway, Provenance Ladder, Quarantine Ring, HMAC-SHA256
+- https://docs.spmos.ai/#/guardrails — Declarative Guard Policy YAML (ALLOW / PAUSE / CANCEL / INTERCEPT)
+- https://docs.spmos.ai/#/harness — Dual-plane isolation, continuity-proven compression, OTel/SIEM
+- https://docs.spmos.ai/#/integration — Customer-boundary Proxy SDKs, Local Proxy, MCP 5 tools
+- https://docs.spmos.ai/#/api-reference — REST headers, POST /v2/purge, gate_reason & HTTP error codes
+- https://docs.spmos.ai/#/cli-troubleshooting — spmos-ctl CLI, offline receipt verify & troubleshooting SOPs
+- https://docs.spmos.ai/#/security — Trust boundary, threat model, failure matrix & Partner Runbook`;
+
+    // ==================== REAL WEB CRYPTO HMAC-SHA256 WIDGET ====================
+    const DEMO_HMAC_SECRET = 'spmos-internal-demo-kms-key-2026-q4';
+    const DEFAULT_RECEIPT_JSON = JSON.stringify({
+      receipt_id: 'rcpt_01J9X8K2M',
+      knowledge_citations: ['kb_sop_402#v3'],
+      memory_provenance: [{ id: 'mem_obs_408', rank: 'user_authoritative' }],
+      guard_verdict: 'ALLOW',
+      kid: 'spmos-kms-2026-q4'
+    }, null, 2);
+
+    async function computeHmacHex(message) {
+      if (window.crypto && crypto.subtle) {
+        const enc = new TextEncoder();
+        const key = await crypto.subtle.importKey('raw', enc.encode(DEMO_HMAC_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+        const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+        return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback deterministic hash if crypto.subtle unavailable
+      let h = 2166136261;
+      for (let i = 0; i < message.length; i++) { h ^= message.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return ('00000000' + (h >>> 0).toString(16)).slice(-8).repeat(8);
+    }
+
+    async function mountHmacWidget() {
+      const el = document.getElementById('hmac-widget');
+      if (!el) return;
+      const zh = state.lang === 'zh';
+      if (!state.hmacPayload) state.hmacPayload = DEFAULT_RECEIPT_JSON;
+      if (!state.hmacSignature) state.hmacSignature = await computeHmacHex(DEFAULT_RECEIPT_JSON);
+
+      const currentHex = await computeHmacHex(state.hmacPayload);
+      const valid = currentHex === state.hmacSignature;
+
+      el.innerHTML = `
+        <div class="rhine-frame my-4 p-4 rounded-sm border border-spmos-border dark:border-spmos-darkborder bg-spmos-surface dark:bg-spmos-darksurface font-mono text-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-spmos-orange">WEB CRYPTO HMAC-SHA256 VERIFIER</span>
+            <span class="px-2 py-0.5 rounded-sm font-bold ${valid ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-red-500/15 text-red-600 dark:text-red-400'}">
+              ${valid ? (zh ? '验签通过：SHA-256 完全匹配' : 'VALID: HMAC-SHA256 MATCHED') : (zh ? '验签失败：载荷已被篡改!' : 'INVALID: DIGEST MISMATCH!')}
+            </span>
+          </div>
+          <label class="block text-[10px] text-neutral-500 dark:text-neutral-400">${zh ? '可直接编辑下方 JSON 载荷测试真实加密验签：' : 'Edit the JSON payload directly to test real cryptographic verification:'}</label>
+          <textarea id="hmac-editor" rows="7" class="w-full p-3 rounded-sm bg-spmos-ink text-neutral-200 text-[11px] font-mono border border-neutral-800 focus:outline-none focus:border-spmos-orange"></textarea>
+          <div class="text-[10px] text-neutral-500 dark:text-neutral-400 break-all space-y-1">
+            <div>EXPECTED: <span class="text-emerald-600 dark:text-emerald-400">${state.hmacSignature.slice(0, 40)}...</span></div>
+            <div>COMPUTED: <span class="${valid ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}">${currentHex.slice(0, 40)}...</span></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="hmac-tamper-btn" class="px-3 py-1.5 rounded-sm bg-spmos-orange text-white font-semibold hover:bg-[#d94200]">${zh ? '模拟篡改载荷' : 'Tamper Payload'}</button>
+            <button id="hmac-restore-btn" class="px-3 py-1.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange">${zh ? '恢复原始签名载荷' : 'Restore Signed Payload'}</button>
+          </div>
+        </div>`;
+
+      const editor = document.getElementById('hmac-editor');
+      editor.value = state.hmacPayload;
+      editor.addEventListener('input', (e) => { state.hmacPayload = e.target.value; mountHmacWidget(); });
+      document.getElementById('hmac-tamper-btn').addEventListener('click', () => {
+        state.hmacPayload = DEFAULT_RECEIPT_JSON.replace('mem_obs_408', 'TAMPERED_MEMORY_999');
+        mountHmacWidget();
+      });
+      document.getElementById('hmac-restore-btn').addEventListener('click', () => {
+        state.hmacPayload = DEFAULT_RECEIPT_JSON;
+        mountHmacWidget();
+      });
+    }
+
+    // ==================== INTERACTIVE GUARD POLICY SIMULATOR (4 PRIMITIVES + LIVE SQL) ====================
+    function mountGuardWidget() {
+      const el = document.getElementById('guard-widget');
+      if (!el) return;
+      const zh = state.lang === 'zh';
+      const cases = {
+        sql_delete:  { label: 'erp_execute_sql("DELETE ...")', verdict: 'INTERCEPT', color: 'text-red-500', json: { rule: 'sql-readonly-guard', sql_ast: 'DELETE_DETECTED', decision: 'INTERCEPT', audit_logged: true } },
+        finance_pay: { label: 'finance_submit_or_pay()', verdict: 'PAUSE', color: 'text-amber-500', json: { rule: 'finance-human-signoff', approver: 'finance_owner', timeout: '15m -> CANCEL', decision: 'PAUSE', audit_logged: true } },
+        ext_email:   { label: 'send_email("ext@unknown.io")', verdict: 'CANCEL', color: 'text-orange-400', json: { rule: 'external-email-domain-check', reason: 'domain_not_in_allowlist', decision: 'CANCEL', audit_logged: true } },
+        kb_read:     { label: 'kb_read_policy("eu_sop")', verdict: 'ALLOW', color: 'text-emerald-500', json: { rule: 'sop-read-allow', acl_check: 'PASSED', decision: 'ALLOW', audit_logged: true } }
+      };
+
+      let cur = cases[state.guardTestKey] || cases.sql_delete;
+      if (state.customSql.trim()) {
+        const up = state.customSql.trim().toUpperCase();
+        const isMut = /\b(DELETE|DROP|UPDATE|INSERT|ALTER|TRUNCATE)\b/.test(up);
+        cur = {
+          verdict: isMut ? 'INTERCEPT' : 'ALLOW',
+          color: isMut ? 'text-red-500' : 'text-emerald-500',
+          json: { rule: 'sql-readonly-guard', input_sql: state.customSql.trim(), ast_readonly: !isMut, decision: isMut ? 'INTERCEPT' : 'ALLOW', audit_logged: true }
+        };
+      }
+
+      el.innerHTML = `
+        <div class="rhine-frame my-4 p-4 rounded-sm border border-spmos-border dark:border-spmos-darkborder bg-spmos-surface dark:bg-spmos-darksurface font-mono text-xs space-y-3">
+          <div class="font-bold text-spmos-orange">${zh ? '测试 4 种内核原语（ALLOW / PAUSE / CANCEL / INTERCEPT）或输入自定义 SQL：' : 'Test all 4 primitives (ALLOW / PAUSE / CANCEL / INTERCEPT) or enter custom SQL:'}</div>
+          <div class="flex flex-wrap gap-2">
+            ${Object.entries(cases).map(([k, v]) => `
+              <button class="gtest-btn px-2.5 py-1.5 rounded-sm border text-[11px] transition-colors ${!state.customSql.trim() && k === state.guardTestKey ? 'bg-spmos-orange text-white border-spmos-orange font-semibold' : 'bg-white dark:bg-spmos-ink border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange'}" data-gk="${k}">${v.label}</button>
+            `).join('')}
+          </div>
+          <input id="guard-sql-input" type="text" class="w-full px-3 py-1.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder bg-white dark:bg-spmos-ink text-xs focus:outline-none focus:border-spmos-orange" placeholder="${zh ? '输入任意 SQL 测试 AST 拦截（例如：SELECT * FROM sop 或 DROP TABLE users）' : 'Type any SQL to test AST check (e.g. SELECT * FROM sop or DROP TABLE users)'}" />
+          <div class="p-3 rounded-sm bg-spmos-ink text-neutral-200 text-[11px] overflow-x-auto">
+            <div class="mb-1 font-bold ${cur.color}">GUARD VERDICT: ${cur.verdict}</div>
+            <pre>${JSON.stringify(cur.json, null, 2)}</pre>
+          </div>
+        </div>`;
+
+      const sqlInp = document.getElementById('guard-sql-input');
+      sqlInp.value = state.customSql;
+      sqlInp.addEventListener('input', (e) => { state.customSql = e.target.value; mountGuardWidget(); });
+      document.querySelectorAll('.gtest-btn').forEach((b) => {
+        b.addEventListener('click', () => { state.customSql = ''; state.guardTestKey = b.dataset.gk; mountGuardWidget(); });
+      });
+    }
+
+    function mountSdkWidget() {
+      const el = document.getElementById('sdk-tabs-widget');
+      if (!el) return;
+      const tabs = [['python', 'Python (OpenAI)'], ['typescript', 'TypeScript'], ['anthropic', 'Anthropic SDK'], ['curl', 'cURL']];
+      el.innerHTML = `
+        <div class="my-4 rounded-sm bg-spmos-ink border border-neutral-800 overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#18181c] border-b border-neutral-800">
+            <div class="flex flex-wrap gap-1.5">
+              ${tabs.map(([k, lbl]) => `<button class="sdk-tab-btn px-2.5 py-1 rounded-sm font-mono text-[11px] ${state.sdkTab === k ? 'bg-spmos-orange text-white font-semibold' : 'text-neutral-400 hover:text-white'}" data-sk="${k}">${lbl}</button>`).join('')}
+            </div>
+            <button id="copy-sdk-btn" class="font-mono text-[10px] text-neutral-400 hover:text-spmos-orange">${state.lang === 'zh' ? '复制' : 'Copy'}</button>
+          </div>
+          <pre class="p-4 text-[11px] font-mono leading-relaxed text-neutral-200 overflow-x-auto"><code></code></pre>
+        </div>`;
+      el.querySelector('code').textContent = sdkExamples[state.sdkTab];
+      document.querySelectorAll('.sdk-tab-btn').forEach((b) => b.addEventListener('click', () => { state.sdkTab = b.dataset.sk; mountSdkWidget(); }));
+      document.getElementById('copy-sdk-btn').addEventListener('click', () => copyText(sdkExamples[state.sdkTab]));
+    }
+
+    // ==================== CLEAN HTML -> MARKDOWN CONVERTER ====================
+    function pageToCleanMarkdown(pid, lang) {
+      const p = docs[pid];
+      const tmp = document.createElement('div');
+      tmp.innerHTML = p.body[lang];
+      const lines = [`# ${p.title[lang]}`, '', `> ${p.subtitle[lang]}`, ''];
+      tmp.childNodes.forEach((node) => {
+        if (node.nodeType !== 1) return;
+        const tag = node.tagName;
+        if (tag === 'H2') lines.push(`## ${node.textContent.trim()}`, '');
+        else if (tag === 'H3') lines.push(`### ${node.textContent.trim()}`, '');
+        else if (tag === 'P') lines.push(node.textContent.trim(), '');
+        else if (tag === 'UL') {
+          node.querySelectorAll('li').forEach((li) => lines.push(`- ${li.textContent.trim()}`));
+          lines.push('');
+        } else if (node.classList.contains('code-box')) {
+          lines.push('```', node.textContent.trim(), '```', '');
+        }
+      });
+      return lines.join('\n');
+    }
+
+    // ==================== RENDER ENGINE + SCROLLSPY + HASH ROUTING ====================
+    let tocObserver = null;
+    function setupTocScrollSpy() {
+      if (tocObserver) tocObserver.disconnect();
+      const headings = document.querySelectorAll('#doc-article h2[id]');
+      const links = document.querySelectorAll('.toc-link');
+      if (!('IntersectionObserver' in window) || !headings.length) return;
+      tocObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            links.forEach((a) => a.classList.toggle('active-toc', a.dataset.target === entry.target.id));
+          }
+        });
+      }, { rootMargin: '-15% 0px -70% 0px' });
+      headings.forEach((h) => tocObserver.observe(h));
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      nav.innerHTML = navGroups.map((g) => `
+        <div>
+          <div class="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 px-2.5 mb-1.5">${g.title[state.lang]}</div>
+          <div class="space-y-0.5">
+            ${g.pages.map((pid) => {
+              const p = docs[pid];
+              const active = pid === state.pageId;
+              return `<button class="sidebar-btn w-full text-left px-2.5 py-1.5 rounded-r-sm transition-colors ${active ? 'active-doc' : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/50 dark:hover:bg-neutral-800/60'}" ${active ? 'aria-current="page"' : ''} data-pid="${pid}">${p.title[state.lang]}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.sidebar-btn').forEach((btn) => {
+        btn.addEventListener('click', () => navigateTo(btn.dataset.pid));
+      });
+    }
+
+    function enhanceCodeBlocks() {
+      document.querySelectorAll('#doc-article .code-box').forEach((box) => {
+        const codeText = box.textContent;
+        box.className = 'my-4 rounded-sm bg-spmos-ink border border-neutral-800 overflow-hidden';
+        box.innerHTML = `
+          <div class="flex items-center justify-between px-3 py-1.5 bg-[#18181c] border-b border-neutral-800 font-mono text-[10px] text-neutral-400">
+            <span>SPMOS // SNIPPET</span>
+            <button class="copy-snip-btn hover:text-spmos-orange transition-colors">${state.lang === 'zh' ? '复制' : 'Copy'}</button>
+          </div>
+          <pre class="p-4 text-[11px] font-mono leading-relaxed text-neutral-200 overflow-x-auto"><code></code></pre>`;
+        box.querySelector('code').textContent = codeText;
+        box.querySelector('.copy-snip-btn').addEventListener('click', () => copyText(codeText));
+      });
+    }
+
+    function renderPage() {
+      const p = docs[state.pageId];
+      document.getElementById('crumb-group').textContent = p.group[state.lang];
+      document.getElementById('crumb-page').textContent = p.title[state.lang];
+
+      const article = document.getElementById('doc-article');
+      article.innerHTML = `
+        <div class="mb-6">
+          <div class="font-mono text-[11px] text-spmos-orange font-semibold uppercase tracking-wider mb-1">${p.group[state.lang]}</div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">${p.title[state.lang]}</h1>
+          <p class="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 mt-2">${p.subtitle[state.lang]}</p>
+        </div>
+        ${p.body[state.lang]}
+      `;
+
+      enhanceCodeBlocks();
+      mountSdkWidget();
+      mountHmacWidget();
+      mountGuardWidget();
+
+      article.querySelectorAll('[data-goto]').forEach((b) => {
+        b.addEventListener('click', () => navigateTo(b.dataset.goto));
+      });
+
+      const tocList = document.getElementById('toc-list');
+      tocList.innerHTML = p.toc[state.lang].map((label, idx) => `
+        <li><button class="toc-link text-left text-neutral-600 dark:text-neutral-400 hover:text-spmos-orange transition-colors ${idx === 0 ? 'active-toc' : ''}" data-target="sec-${idx}">${label}</button></li>
+      `).join('');
+      tocList.querySelectorAll('.toc-link').forEach((b) => {
+        b.addEventListener('click', () => {
+          const target = document.getElementById(b.dataset.target);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      const curIdx = pageOrder.indexOf(state.pageId);
+      const prevId = curIdx > 0 ? pageOrder[curIdx - 1] : null;
+      const nextId = curIdx < pageOrder.length - 1 ? pageOrder[curIdx + 1] : null;
+      const pager = document.getElementById('doc-pager');
+      pager.innerHTML = `
+        <div>${prevId ? `<button data-goto="${prevId}" class="w-full text-left p-3.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange transition-colors"><div class="font-mono text-[10px] text-neutral-500">← ${uiText[state.lang].prev_label}</div><div class="font-semibold text-sm mt-0.5">${docs[prevId].title[state.lang]}</div></button>` : ''}</div>
+        <div>${nextId ? `<button data-goto="${nextId}" class="w-full text-right p-3.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange transition-colors"><div class="font-mono text-[10px] text-neutral-500">${uiText[state.lang].next_label} →</div><div class="font-semibold text-sm mt-0.5">${docs[nextId].title[state.lang]}</div></button>` : ''}</div>
+      `;
+      pager.querySelectorAll('[data-goto]').forEach((b) => {
+        b.addEventListener('click', () => navigateTo(b.dataset.goto));
+      });
+
+      renderSidebar();
+      setupTocScrollSpy();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function navigateTo(pid, skipHash) {
+      if (!docs[pid]) return;
+      state.pageId = pid;
+      if (!skipHash) {
+        try { window.location.hash = '#/' + pid; } catch (e) {}
+      }
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      closeMobileSidebar();
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+      document.title = uiText[state.lang].page_title;
+      document.getElementById('lang-toggle').innerHTML = state.lang === 'zh'
+        ? '<span class="text-spmos-orange">中文</span> / EN'
+        : '中文 / <span class="text-spmos-orange">EN</span>';
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.dataset.i18n;
+        if (uiText[state.lang][k]) el.textContent = uiText[state.lang][k];
+      });
+      document.getElementById('search-input').placeholder = uiText[state.lang].search_input_ph;
+      renderPage();
+    }
+
+    // ==================== CLEAN PLAIN-TEXT SEARCH WITH KEYBOARD NAV ====================
+    const plainSearchIndex = {};
+    function buildSearchIndex() {
+      const tmp = document.createElement('div');
+      pageOrder.forEach((pid) => {
+        const d = docs[pid];
+        tmp.innerHTML = d.body.zh + ' ' + d.body.en;
+        plainSearchIndex[pid] = `${d.title.zh} ${d.title.en} ${d.subtitle.zh} ${d.subtitle.en} ${tmp.textContent}`.toLowerCase();
+      });
+    }
+
+    function renderSearchResults(q) {
+      const query = q.trim().toLowerCase();
+      const box = document.getElementById('search-results');
+      state.searchMatches = pageOrder.filter((pid) => !query || plainSearchIndex[pid].includes(query));
+      state.searchIdx = 0;
+      paintSearchList();
+    }
+
+    function paintSearchList() {
+      const box = document.getElementById('search-results');
+      if (!state.searchMatches.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-neutral-500 font-mono">${state.lang === 'zh' ? '未找到匹配文档' : 'No matching documentation found'}</div>`;
+        return;
+      }
+      box.innerHTML = state.searchMatches.map((pid, idx) => `
+        <button class="s-res-btn w-full text-left px-4 py-3 hover:bg-spmos-orange/10 transition-colors ${idx === state.searchIdx ? 'selected-res' : ''}" data-pid="${pid}">
+          <div class="font-mono text-[10px] text-spmos-orange">${docs[pid].group[state.lang]}</div>
+          <div class="font-semibold text-sm">${docs[pid].title[state.lang]}</div>
+          <div class="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">${docs[pid].subtitle[state.lang]}</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('.s-res-btn').forEach((b) => {
+        b.addEventListener('click', () => { closeSearch(); navigateTo(b.dataset.pid); });
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      if (toastTimer) clearTimeout(toastTimer);
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      toastTimer = setTimeout(() => { t.classList.add('hidden'); toastTimer = null; }, 2400);
+    }
+
+    function fallbackCopy(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(uiText[state.lang].copied)).catch(() => { fallbackCopy(txt); showToast(uiText[state.lang].copied); });
+      } else {
+        fallbackCopy(txt);
+        showToast(uiText[state.lang].copied);
+      }
+    }
+
+    function openSearch() {
+      const m = document.getElementById('search-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      const inp = document.getElementById('search-input');
+      inp.value = ''; renderSearchResults(''); setTimeout(() => inp.focus(), 40);
+    }
+    function closeSearch() {
+      const m = document.getElementById('search-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+      document.getElementById('mobile-nav-btn').setAttribute('aria-expanded', 'false');
+    }
+
+    // ==================== BOOTSTRAP ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (localStorage.getItem('spmos_docs_theme') === 'dark') document.documentElement.classList.add('dark');
+        const savedLang = localStorage.getItem('spmos_docs_lang');
+        if (savedLang === 'en' || savedLang === 'zh') state.lang = savedLang;
+      } catch (e) {}
+
+      // Parse initial URL hash route (#/pageId)
+      const initialHash = window.location.hash.replace(/^#\/?/, '');
+      if (docs[initialHash]) state.pageId = initialHash;
+
+      buildSearchIndex();
+      document.getElementById('llms-pre').textContent = llmsTxtContent;
+      applyLanguage();
+
+      window.addEventListener('hashchange', () => {
+        const h = window.location.hash.replace(/^#\/?/, '');
+        if (docs[h] && h !== state.pageId) navigateTo(h, true);
+      });
+
+      document.getElementById('logo-home-btn').addEventListener('click', () => navigateTo('overview'));
+      document.getElementById('lang-toggle').addEventListener('click', () => {
+        state.lang = state.lang === 'zh' ? 'en' : 'zh';
+        try { localStorage.setItem('spmos_docs_lang', state.lang); } catch (e) {}
+        applyLanguage();
+      });
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem('spmos_docs_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      document.getElementById('mobile-nav-btn').addEventListener('click', () => {
+        const sb = document.getElementById('sidebar');
+        const open = sb.classList.toggle('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.toggle('hidden', open);
+        document.getElementById('mobile-nav-btn').setAttribute('aria-expanded', String(!open));
+      });
+      document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+      document.getElementById('open-search-btn').addEventListener('click', openSearch);
+      document.getElementById('mobile-search-btn').addEventListener('click', () => { closeMobileSidebar(); openSearch(); });
+      document.getElementById('close-search-btn').addEventListener('click', closeSearch);
+      document.getElementById('search-modal').addEventListener('click', (e) => { if (e.target.id === 'search-modal') closeSearch(); });
+      document.getElementById('search-input').addEventListener('input', (e) => renderSearchResults(e.target.value));
+      document.getElementById('search-input').addEventListener('keydown', (e) => {
+        if (!state.searchMatches.length) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); state.searchIdx = (state.searchIdx + 1) % state.searchMatches.length; paintSearchList(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); state.searchIdx = (state.searchIdx - 1 + state.searchMatches.length) % state.searchMatches.length; paintSearchList(); }
+        else if (e.key === 'Enter') { e.preventDefault(); const pid = state.searchMatches[state.searchIdx]; closeSearch(); navigateTo(pid); }
+      });
+
+      const llmsModal = document.getElementById('llms-modal');
+      const openLlms = () => { llmsModal.classList.remove('hidden'); llmsModal.classList.add('flex'); };
+      document.getElementById('open-llms-btn').addEventListener('click', openLlms);
+      document.getElementById('mobile-llms-btn').addEventListener('click', () => { closeMobileSidebar(); openLlms(); });
+      document.getElementById('close-llms-btn').addEventListener('click', () => { llmsModal.classList.add('hidden'); llmsModal.classList.remove('flex'); });
+      llmsModal.addEventListener('click', (e) => { if (e.target === llmsModal) { llmsModal.classList.add('hidden'); llmsModal.classList.remove('flex'); } });
+      document.getElementById('copy-llms-btn').addEventListener('click', () => copyText(llmsTxtContent));
+      document.getElementById('copy-llms-full-btn').addEventListener('click', () => {
+        const full = pageOrder.map((pid) => pageToCleanMarkdown(pid, state.lang)).join('\n---\n\n');
+        copyText(full);
+      });
+
+      document.getElementById('copy-md-btn').addEventListener('click', () => copyText(pageToCleanMarkdown(state.pageId, state.lang)));
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const m = document.getElementById('search-modal');
+          if (m.classList.contains('hidden')) openSearch(); else closeSearch();
+        }
+        if (e.key === 'Escape') { closeSearch(); llmsModal.classList.add('hidden'); llmsModal.classList.remove('flex'); }
+      });
+    });
+  </script>
+</body>
+</html>

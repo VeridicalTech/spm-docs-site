@@ -48,6 +48,14 @@ def main() -> None:
         output = DIST / f"{slug}.html"
         require(output.is_file(), f"{output.name} is missing")
         document = output.read_text(encoding="utf-8")
+        if slug == "index":
+            source = (CONTENT / "index.html").read_text(encoding="utf-8")
+            require(document == source, "index.html differs from the published homepage")
+            title = match_one(r"<title>(.*?)</title>", document, "index.html title")
+            require(title not in titles, f"duplicate title: {title}")
+            titles.add(title)
+            canonicals.add(f"{SITE_URL}/")
+            continue
         require(
             re.search(r"\{\{[A-Z][A-Z0-9_]*\}\}", document) is None,
             f"{output.name}: unresolved template token",
@@ -232,10 +240,12 @@ def main() -> None:
     require('href="/assets/orbit-favicon-64.webp"' in not_found, "404 optimized favicon missing")
 
     home = (DIST / "index.html").read_text(encoding="utf-8")
-    for entity in ("SPM", "SPMOS.ai", "SPM-Polaris", "StellarPath Memory Operating System"):
-        require(entity in home, f"index.html missing {entity}")
+    require(
+        "<title>SPMOS Docs — Trusted Self-Hosted AI</title>" in home,
+        "published docs homepage title missing",
+    )
 
-    sidebar_sample = (DIST / "index.html").read_text(encoding="utf-8")
+    sidebar_sample = (DIST / "quickstart.html").read_text(encoding="utf-8")
     require('<p class="nav-section">Legal</p>' in sidebar_sample, "Legal sidebar section missing")
     require('href="/privacy"' in sidebar_sample, "Privacy footer link missing")
     require('href="/terms"' in sidebar_sample, "Terms footer link missing")

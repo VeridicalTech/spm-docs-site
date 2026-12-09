@@ -377,8 +377,17 @@ def main() -> None:
         sys.exit(f"Page inventory mismatch; missing={missing}, extra={extra}")
 
     pages: list[tuple[str, dict[str, str]]] = []
+    published_home = CONTENT / "index.html"
+    if not published_home.is_file():
+        sys.exit("content/index.html is missing")
     for slug in expected_slugs:
         metadata, raw = parse_source(CONTENT / f"{slug}.md")
+        if slug == "index":
+            # The published homepage is the supplied page, copied unchanged.
+            shutil.copyfile(published_home, DIST / "index.html")
+            pages.append((slug, metadata))
+            print("  index.html")
+            continue
         md = markdown.Markdown(extensions=MD_EXTENSIONS)
         body = canonicalize_internal_links(
             protect_versioned_package_names(md.convert(raw))
