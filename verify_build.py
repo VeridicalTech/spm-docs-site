@@ -190,7 +190,14 @@ def main() -> None:
     sitemap_urls = {
         element.text for element in sitemap.findall("sm:url/sm:loc", namespace) if element.text
     }
-    require(sitemap_urls == canonicals, "sitemap URLs do not match page canonicals")
+    require(
+        sitemap_urls == {"https://docs.spmos.ai/", "https://docs.spmos.ai/en"},
+        f"sitemap should list only the Chinese and English docs homepages, got {sorted(sitemap_urls)}",
+    )
+    require(
+        "https://docs.spmos.ai/" in canonicals,
+        "Chinese docs homepage canonical missing from the page set",
+    )
 
     robots = (DIST / "robots.txt").read_text(encoding="utf-8")
     require("<html" not in robots.lower(), "robots.txt contains HTML")
@@ -226,8 +233,12 @@ def main() -> None:
 
     llms = (DIST / "llms.txt").read_text(encoding="utf-8")
     require("<html" not in llms.lower(), "llms.txt contains HTML")
-    for entity in ("SPM", "SPMOS.ai", "SPM-Polaris", "StellarPath Memory Operating System"):
+    for entity in ("Security", "Privacy", "Memory", "Orchestration", "Sovereignty", "Context Gateway"):
         require(entity in llms, f"llms.txt missing {entity}")
+    for withdrawn in ("StellarPath Memory Operating System", "27B", "hosted memory"):
+        require(withdrawn not in llms, f"llms.txt still says {withdrawn}")
+    llms_full = (DIST / "llms-full.txt").read_text(encoding="utf-8")
+    require("27B" not in llms_full, "llms-full.txt names a parameter count")
 
     not_found = (DIST / "404.html").read_text(encoding="utf-8")
     require(
@@ -241,9 +252,18 @@ def main() -> None:
 
     home = (DIST / "index.html").read_text(encoding="utf-8")
     require(
-        "<title>SPMOS Docs — Trusted Self-Hosted AI</title>" in home,
+        "<title>SPMOS 技术文档 — 可信任的自部署 AI</title>" in home,
         "published docs homepage title missing",
     )
+    require('rel="canonical" href="https://docs.spmos.ai/"' in home, "docs homepage canonical missing")
+    require('hreflang="zh-Hant"' in home, "docs homepage hreflang missing")
+    require("Organization" in home and "WebSite" in home, "docs homepage JSON-LD missing")
+    english = (DIST / "en" / "index.html").read_text(encoding="utf-8")
+    require("<title>SPMOS Docs — Trusted Self-Hosted AI</title>" in english, "English docs title missing")
+    require('href="https://docs.spmos.ai/en"' in english, "English docs canonical missing")
+    require('lang="en"' in english, "English docs language missing")
+    for crawler in ("GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"):
+        require(f"User-agent: {crawler}" in robots, f"robots.txt does not name {crawler}")
 
     sidebar_sample = (DIST / "quickstart.html").read_text(encoding="utf-8")
     require('<p class="nav-section">Legal</p>' in sidebar_sample, "Legal sidebar section missing")

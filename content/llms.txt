@@ -1,0 +1,24 @@
+# SPMOS documentation
+
+> SPMOS is one product: trusted exclusive AI for enterprises, small teams, and independent professionals. Training and execution run in the customer-provided environment. Weights, data, rules, and the record stay there.
+
+SPMOS is five letters and one expansion: Security, Privacy, Memory, Orchestration, Sovereignty. Memory is one part of the product, inside Context Gateway. Parameter size follows the customer's concurrency and conditions.
+
+The docs homepage states the five parts delivered together:
+
+- A dedicated LoRA on open weights the customer chose. Enterprise knowledge does not enter that LoRA.
+- The knowledge base the company already runs, read at request time.
+- Context Gateway for admission, retention, and provenance. The docs page says the name SPM-Polaris continues as this gateway, not as a separate product.
+- Behavior constraints that allow routine work and pause or block high-risk actions.
+- Harness, which records the call.
+
+A browser language that starts with zh, including zh-TW, opens Chinese. Any other browser language opens English.
+
+## Pages
+
+- [Chinese documentation](https://docs.spmos.ai/)
+- [English documentation](https://docs.spmos.ai/en)
+- [Product site, Chinese](https://spmos.ai/)
+- [Product site, English](https://spmos.ai/en)
+
+There is no public price on this site.

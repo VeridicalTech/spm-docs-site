@@ -295,25 +295,113 @@ def render_page(slug: str, metadata: dict[str, str], body_html: str, *, toc_toke
     )
 
 
+def english_home(home_html: str) -> str:
+    zh_title = "SPMOS 技术文档 — 可信任的自部署 AI"
+    en_title = "SPMOS Docs — Trusted Self-Hosted AI"
+    zh_desc = "SPMOS 技术文档。一件产品，在客户自己的环境里训练和运行：专属 LoRA、既有知识库、Context Gateway、行为约束和 Harness。数据、权重、规则和记录留在现场。"
+    en_desc = "SPMOS documentation. One product, trained and run in the customer's environment: dedicated LoRA, the existing knowledge base, Context Gateway, behavior constraints, and Harness. Data, weights, rules, and the record stay on site."
+    zh_answer = "SPMOS 由 Veridical Tech, Inc. 研发，面向需要把专业资料、业务规则与动作权限留在自己边界内的企业、小团队与独立专业人士。训练与运行均在客户提供的环境与服务器中完成。部署之后，模型、资料和记忆留在客户边界内。五部分是一件产品：专属 LoRA、既有知识库、Context Gateway、行为约束、Harness。"
+    en_answer = "SPMOS is built by Veridical Tech, Inc. for enterprises, small teams, and independent professionals who keep proprietary workflows, rules, and action authority inside their own boundary. Training and execution run on servers the customer provides. Weights, data, and memory stay inside that boundary. Five parts are one product: dedicated LoRA, the existing knowledge base, Context Gateway, behavior constraints, and Harness."
+    en = home_html.replace(
+        '<html lang="zh-CN" data-site-lang="zh"',
+        '<html lang="en" data-site-lang="en"',
+        1,
+    )
+    en = en.replace(f"<title>{zh_title}</title>", f"<title>{en_title}</title>", 1)
+    en = en.replace(f'content="{zh_desc}"', f'content="{en_desc}"')
+    en = en.replace(f'content="{zh_title}"', f'content="{en_title}"')
+    en = en.replace(
+        '<link rel="canonical" href="https://docs.spmos.ai/" />',
+        '<link rel="canonical" href="https://docs.spmos.ai/en" />',
+        1,
+    )
+    en = en.replace(
+        '<meta property="og:url" content="https://docs.spmos.ai/" />',
+        '<meta property="og:url" content="https://docs.spmos.ai/en" />',
+        1,
+    )
+    en = en.replace(
+        '<meta property="og:locale" content="zh_CN" />',
+        '<meta property="og:locale" content="en_US" />',
+        1,
+    )
+    en = en.replace(
+        '"@id":"https://docs.spmos.ai/#webpage","url":"https://docs.spmos.ai/","name":"SPMOS 技术文档 — 可信任的自部署 AI","inLanguage":"zh-CN"',
+        '"@id":"https://docs.spmos.ai/en#webpage","url":"https://docs.spmos.ai/en","name":"SPMOS Docs — Trusted Self-Hosted AI","inLanguage":"en"',
+        1,
+    )
+    en = en.replace(f'"description":"{zh_desc}"', f'"description":"{en_desc}"', 1)
+    en = en.replace(f'<p id="answer-first">{zh_answer}</p>', f'<p id="answer-first">{en_answer}</p>', 1)
+    if '<html lang="en" data-site-lang="en"' not in en or "https://docs.spmos.ai/en" not in en:
+        sys.exit("English docs homepage was not derived")
+    if zh_answer in en:
+        sys.exit("English docs homepage still shows the Chinese answer")
+    return en
+
+
 def write_machine_files(pages: list[tuple[str, dict[str, str]]]) -> None:
+    updated = next(metadata["updated"] for slug, metadata in pages if slug == "index")
+    alternates = "\n".join(
+        [
+            '    <xhtml:link rel="alternate" hreflang="zh" href="https://docs.spmos.ai/"/>',
+            '    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://docs.spmos.ai/"/>',
+            '    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://docs.spmos.ai/"/>',
+            '    <xhtml:link rel="alternate" hreflang="en" href="https://docs.spmos.ai/en"/>',
+            '    <xhtml:link rel="alternate" hreflang="x-default" href="https://docs.spmos.ai/en"/>',
+        ]
+    )
     sitemap_items = []
-    for slug, metadata in pages:
+    for loc in ("https://docs.spmos.ai/", "https://docs.spmos.ai/en"):
         sitemap_items.append(
             "  <url>\n"
-            f"    <loc>{xml_escape(canonical_url(slug))}</loc>\n"
-            f"    <lastmod>{xml_escape(metadata['updated'])}</lastmod>\n"
+            f"    <loc>{xml_escape(loc)}</loc>\n"
+            f"    <lastmod>{xml_escape(updated)}</lastmod>\n"
+            f"{alternates}\n"
             "  </url>"
         )
     sitemap_body = "\n".join(sitemap_items)
     sitemap = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
         f"{sitemap_body}\n"
         "</urlset>\n"
     )
     (DIST / "sitemap.xml").write_text(sitemap, encoding="utf-8")
     (DIST / "robots.txt").write_text(
-        "User-agent: *\nAllow: /\n\nSitemap: https://docs.spmos.ai/sitemap.xml\n",
+        "\n".join(
+            [
+                "# Ordinary search and AI crawlers may read the public docs.",
+                "User-agent: *",
+                "Allow: /",
+                "",
+                "User-agent: GPTBot",
+                "Allow: /",
+                "",
+                "User-agent: OAI-SearchBot",
+                "Allow: /",
+                "",
+                "User-agent: ChatGPT-User",
+                "Allow: /",
+                "",
+                "User-agent: ClaudeBot",
+                "Allow: /",
+                "",
+                "User-agent: Claude-User",
+                "Allow: /",
+                "",
+                "User-agent: PerplexityBot",
+                "Allow: /",
+                "",
+                "User-agent: Google-Extended",
+                "Allow: /",
+                "",
+                "User-agent: Applebot-Extended",
+                "Allow: /",
+                "",
+                "Sitemap: https://docs.spmos.ai/sitemap.xml",
+                "",
+            ]
+        ),
         encoding="utf-8",
     )
     (DIST / "_headers").write_text(
@@ -333,21 +421,14 @@ def write_machine_files(pages: list[tuple[str, dict[str, str]]]) -> None:
         "/apple-touch-icon.png /assets/orbit-lockup-186.webp 301\n",
         encoding="utf-8",
     )
-    (DIST / "llms.txt").write_text(
-        "# SPM Documentation\n\n"
-        "> Official technical documentation for SPMOS, the StellarPath Memory Operating System.\n\n"
-        "SPM-Polaris is the current production SPMOS product: a provider proxy with governed long-term memory for AI agents.\n"
-        "SPMOS.ai is the official website and canonical public source of SPMOS. SPM is the approved short form of SPMOS, not a separate product or entity.\n\n"
-        "## Primary pages\n\n"
-        + "\n".join(
-            f"- [{metadata['title']}]({canonical_url(slug)}): {metadata['description']}"
-            for slug, metadata in pages
-            if next(section for page_slug, section, _ in PAGES if page_slug == slug)
-            in {"Start", "Guides", "Reference"}
-        )
-        + "\n",
-        encoding="utf-8",
-    )
+    for name in ("llms.txt", "llms-full.txt"):
+        source = CONTENT / name
+        if not source.is_file():
+            sys.exit(f"{source.name} is missing")
+        text = source.read_text(encoding="utf-8")
+        if "StellarPath Memory Operating System" in text or "27B" in text:
+            sys.exit(f"{source.name} still uses a retired positioning claim")
+        (DIST / name).write_text(text, encoding="utf-8")
 
 
 def main() -> None:
@@ -385,8 +466,15 @@ def main() -> None:
         if slug == "index":
             # The published homepage is the supplied page, copied unchanged.
             shutil.copyfile(published_home, DIST / "index.html")
+            en_dir = DIST / "en"
+            en_dir.mkdir(parents=True, exist_ok=True)
+            (en_dir / "index.html").write_text(
+                english_home(published_home.read_text(encoding="utf-8")),
+                encoding="utf-8",
+            )
             pages.append((slug, metadata))
             print("  index.html")
+            print("  en/index.html")
             continue
         md = markdown.Markdown(extensions=MD_EXTENSIONS)
         body = canonicalize_internal_links(

@@ -1,9 +1,27 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="scroll-smooth">
+<html lang="zh-CN" data-site-lang="zh" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPMOS Docs — Trusted Self-Hosted AI</title>
+  <title>SPMOS 技术文档 — 可信任的自部署 AI</title>
+  <meta name="description" content="SPMOS 技术文档。一件产品，在客户自己的环境里训练和运行：专属 LoRA、既有知识库、Context Gateway、行为约束和 Harness。数据、权重、规则和记录留在现场。" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <link rel="canonical" href="https://docs.spmos.ai/" />
+  <link rel="alternate" hreflang="zh" href="https://docs.spmos.ai/" />
+  <link rel="alternate" hreflang="zh-Hans" href="https://docs.spmos.ai/" />
+  <link rel="alternate" hreflang="zh-Hant" href="https://docs.spmos.ai/" />
+  <link rel="alternate" hreflang="en" href="https://docs.spmos.ai/en" />
+  <link rel="alternate" hreflang="x-default" href="https://docs.spmos.ai/en" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SPMOS Docs" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:url" content="https://docs.spmos.ai/" />
+  <meta property="og:title" content="SPMOS 技术文档 — 可信任的自部署 AI" />
+  <meta property="og:description" content="SPMOS 技术文档。一件产品，在客户自己的环境里训练和运行：专属 LoRA、既有知识库、Context Gateway、行为约束和 Harness。数据、权重、规则和记录留在现场。" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="SPMOS 技术文档 — 可信任的自部署 AI" />
+  <meta name="twitter:description" content="SPMOS 技术文档。一件产品，在客户自己的环境里训练和运行：专属 LoRA、既有知识库、Context Gateway、行为约束和 Harness。数据、权重、规则和记录留在现场。" />
+  <script type="application/ld+json" id="seo-jsonld">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://docs.spmos.ai/#organization","name":"SPMOS","url":"https://spmos.ai/","parentOrganization":{"@type":"Organization","name":"Veridical Tech, Inc.","url":"https://www.veridicaltech.com/"}},{"@type":"WebSite","@id":"https://docs.spmos.ai/#website","url":"https://docs.spmos.ai/","name":"SPMOS Docs","inLanguage":["zh-CN","en"],"publisher":{"@id":"https://docs.spmos.ai/#organization"}},{"@type":"WebPage","@id":"https://docs.spmos.ai/#webpage","url":"https://docs.spmos.ai/","name":"SPMOS 技术文档 — 可信任的自部署 AI","inLanguage":"zh-CN","isPartOf":{"@id":"https://docs.spmos.ai/#website"},"description":"SPMOS 技术文档。一件产品，在客户自己的环境里训练和运行：专属 LoRA、既有知识库、Context Gateway、行为约束和 Harness。数据、权重、规则和记录留在现场。"}]}</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='22' fill='%23F04A00'/%3E%3Cg transform='translate(14 14) scale(0.16) translate(-224 -232)' fill='%23FFFFFF'%3E%3Cpath d='M 225 232 L 335 343 L 335 610 A 50 50 0 0 0 420 645 L 593 472 L 593 628 L 498 723 A 160 160 0 0 1 225 610 Z'/%3E%3Cpath transform='rotate(180 512 512)' d='M 225 232 L 335 343 L 335 610 A 50 50 0 0 0 420 645 L 593 472 L 593 628 L 498 723 A 160 160 0 0 1 225 610 Z'/%3E%3C/g%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -169,7 +187,9 @@
         </button>
       </div>
 
-      <article id="doc-article" class="doc-prose"></article>
+      <article id="doc-article" class="doc-prose">
+        <p id="answer-first">SPMOS 由 Veridical Tech, Inc. 研发，面向需要把专业资料、业务规则与动作权限留在自己边界内的企业、小团队与独立专业人士。训练与运行均在客户提供的环境与服务器中完成。部署之后，模型、资料和记忆留在客户边界内。五部分是一件产品：专属 LoRA、既有知识库、Context Gateway、行为约束、Harness。</p>
+      </article>
 
       <div id="doc-pager" class="mt-12 pt-6 border-t border-spmos-border dark:border-spmos-darkborder grid sm:grid-cols-2 gap-4"></div>
 
@@ -1061,23 +1081,15 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
   -d '{"model":"spmos-enterprise-core","messages":[{"role":"user","content":"Check Q4 SOP"}]}'`
     };
 
-    const llmsTxtContent = `# SPMOS Documentation Index (https://docs.spmos.ai/llms.txt)
-> SPMOS by Veridical Tech, Inc.
-> Trained and run inside customer-provided environments. Self-policed, provenance-backed.
-
-## Pages
-- https://docs.spmos.ai/#/overview — Five-part unified product model & delivery principles
-- https://docs.spmos.ai/#/architecture — Stage 0 in-customer LoRA boundary + runtime decision flowchart
-- https://docs.spmos.ai/#/deployment — Air-gapped On-Prem / VPC topologies, ports, Cosign + SBOM
-- https://docs.spmos.ai/#/lora-training — Multi-LoRA serving manifest & zero-downtime hot-swap/rollback
-- https://docs.spmos.ai/#/knowledge — Read-only KB connectors with index-level ACL fencing
-- https://docs.spmos.ai/#/memory — Context Gateway, Provenance Ladder, Quarantine Ring, HMAC-SHA256
-- https://docs.spmos.ai/#/guardrails — Declarative Guard Policy YAML (ALLOW / PAUSE / CANCEL / INTERCEPT)
-- https://docs.spmos.ai/#/harness — Dual-plane isolation, continuity-proven compression, OTel/SIEM
-- https://docs.spmos.ai/#/integration — Customer-boundary Proxy SDKs, Local Proxy, MCP 5 tools
-- https://docs.spmos.ai/#/api-reference — REST headers, POST /v2/purge, gate_reason & HTTP error codes
-- https://docs.spmos.ai/#/cli-troubleshooting — spmos-ctl CLI, offline receipt verify & troubleshooting SOPs
-- https://docs.spmos.ai/#/security — Trust boundary, threat model, failure matrix & Partner Runbook`;
+    let llmsTxtContent = "";
+    function loadLlmsIndex() {
+      return fetch("/llms.txt").then((res) => (res.ok ? res.text() : "")).then((text) => {
+        if (!text) return;
+        llmsTxtContent = text;
+        const pre = document.getElementById("llms-pre");
+        if (pre) pre.textContent = text;
+      }).catch(() => {});
+    }
 
     // ==================== REAL WEB CRYPTO HMAC-SHA256 WIDGET ====================
     const DEMO_HMAC_SECRET = 'spmos-internal-demo-kms-key-2026-q4';
@@ -1445,16 +1457,23 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
     window.addEventListener('DOMContentLoaded', () => {
       try {
         if (localStorage.getItem('spmos_docs_theme') === 'dark') document.documentElement.classList.add('dark');
-        const savedLang = localStorage.getItem('spmos_docs_lang');
-        if (savedLang === 'en' || savedLang === 'zh') state.lang = savedLang;
       } catch (e) {}
+      const path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+      const siteLang = document.documentElement.dataset.siteLang;
+      if (path === '/en' || siteLang === 'en') state.lang = 'en';
+      else {
+        let savedLang = '';
+        try { savedLang = localStorage.getItem('spmos_docs_lang') || ''; } catch (e) {}
+        if (savedLang === 'en' || savedLang === 'zh') state.lang = savedLang;
+        else state.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+      }
 
       // Parse initial URL hash route (#/pageId)
       const initialHash = window.location.hash.replace(/^#\/?/, '');
       if (docs[initialHash]) state.pageId = initialHash;
 
       buildSearchIndex();
-      document.getElementById('llms-pre').textContent = llmsTxtContent;
+      loadLlmsIndex();
       applyLanguage();
 
       window.addEventListener('hashchange', () => {
@@ -1464,8 +1483,12 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
 
       document.getElementById('logo-home-btn').addEventListener('click', () => navigateTo('overview'));
       document.getElementById('lang-toggle').addEventListener('click', () => {
-        state.lang = state.lang === 'zh' ? 'en' : 'zh';
-        try { localStorage.setItem('spmos_docs_lang', state.lang); } catch (e) {}
+        const next = state.lang === 'zh' ? 'en' : 'zh';
+        try { localStorage.setItem('spmos_docs_lang', next); } catch (e) {}
+        const pathNow = (location.pathname || '/').replace(/\/+$/, '') || '/';
+        if (next === 'en' && pathNow !== '/en') { location.assign('/en'); return; }
+        if (next === 'zh' && pathNow === '/en') { location.assign('/'); return; }
+        state.lang = next;
         applyLanguage();
       });
       document.getElementById('theme-toggle').addEventListener('click', () => {

@@ -1,0 +1,25 @@
+# SPMOS documentation reference
+
+See https://docs.spmos.ai/llms.txt for the short index. This file adds the path published on the product site and the docs homepage. It does not add customers, prices, certifications, or a parameter count.
+
+## One path
+
+1. Enter on the customer's machines.
+2. Constrain before every tool call: allow, pause, cancel, or block.
+3. Admit through Context Gateway, which reads the company's existing knowledge base.
+4. Adapt with LoRA on the customer's chosen open weights.
+5. Run on the customer's machines. Parameter size follows concurrency and conditions.
+6. Harness records the call. Data, weights, rules, and the record stay on site.
+
+## Five parts on the docs homepage
+
+The homepage calls these one product, not six products: dedicated LoRA, enterprise knowledge, memory governance (Context Gateway), agent guardrails, and Harness.
+
+The same page says SPM-Polaris continues as the Context Gateway engine inside SPMOS. Default examples target addresses inside the customer boundary.
+
+## Language
+
+- https://docs.spmos.ai/ Chinese
+- https://docs.spmos.ai/en English
+- https://spmos.ai/ product site, Chinese
+- https://spmos.ai/en product site, English
