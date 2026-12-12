@@ -2,6 +2,10 @@
 
 > SPMOS is one product: trusted exclusive AI for enterprises, small teams, and independent professionals. Training and execution run in the customer-provided environment. Weights, data, rules, and the record stay there.
 
+SPMOS is one product: trusted exclusive AI. Five parts: Security, Privacy, Memory, Orchestration, Sovereignty. Memory is part of this product. It is not a semiconductor.
+
+SPMOS 是一件产品：可信专属 AI。五部分是 Security、Privacy、Memory、Orchestration、Sovereignty。记忆是这件产品的一部分。它不是半导体。
+
 SPMOS is five letters and one expansion: Security, Privacy, Memory, Orchestration, Sovereignty. Memory is one part of the product, inside Context Gateway. Parameter size follows the customer's concurrency and conditions.
 
 The docs homepage states the five parts delivered together:
