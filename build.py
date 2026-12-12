@@ -321,8 +321,8 @@ def english_home(home_html: str) -> str:
         1,
     )
     en = en.replace(
-        '<meta property="og:locale" content="zh_CN" />',
-        '<meta property="og:locale" content="en_US" />',
+        '<meta property="og:locale" content="zh_CN" />\n  <meta property="og:locale:alternate" content="en_US" />',
+        '<meta property="og:locale" content="en_US" />\n  <meta property="og:locale:alternate" content="zh_CN" />',
         1,
     )
     en = en.replace(
@@ -332,10 +332,30 @@ def english_home(home_html: str) -> str:
     )
     en = en.replace(f'"description":"{zh_desc}"', f'"description":"{en_desc}"', 1)
     en = en.replace(f'<p id="answer-first">{zh_answer}</p>', f'<p id="answer-first">{en_answer}</p>', 1)
+    static_ui_pairs = (
+        ('<span class="text-spmos-orange">中文</span> / EN', '中文 / <span class="text-spmos-orange">EN</span>'),
+        ('<span data-i18n="search_ph">搜索架构、API、Guard YAML、CLI...</span>', '<span data-i18n="search_ph">Search architecture, API, Guard YAML, CLI...</span>'),
+        ('<span data-i18n="search_ph">搜索文档...</span>', '<span data-i18n="search_ph">Search architecture, API, Guard YAML, CLI...</span>'),
+        ('<span data-i18n="copy_md">复制本页 Markdown</span>', '<span data-i18n="copy_md">Copy page as Markdown</span>'),
+        ('data-i18n="on_this_page">本页目录</div>', 'data-i18n="on_this_page">On This Page</div>'),
+        ('placeholder="搜索文档（如 LoRA、Guardrails、HMAC、MCP、CLI）..."', 'placeholder="Search docs (e.g. LoRA, Guardrails, HMAC, MCP, CLI, troubleshooting)..."'),
+        ('<span data-i18n="s_nav">切换</span>', '<span data-i18n="s_nav">Navigate</span>'),
+        ('<span data-i18n="s_open">打开</span>', '<span data-i18n="s_open">Open</span>'),
+        ('<span data-i18n="s_close">关闭</span>', '<span data-i18n="s_close">Close</span>'),
+        ('data-i18n="llms_desc">将下方索引粘贴给 Claude Code、Cursor 或 Codex，让编程 Agent 直接按 SPMOS 官方架构规范完成部署与接入：</p>', 'data-i18n="llms_desc">Paste this index into Claude Code, Cursor, or Codex so your coding agent can inspect and integrate SPMOS directly:</p>'),
+        ('data-i18n="copy_llms_full">复制完整 /llms-full.txt</button>', 'data-i18n="copy_llms_full">Copy Full /llms-full.txt</button>'),
+        ('data-i18n="copy_llms">复制 /llms.txt</button>', 'data-i18n="copy_llms">Copy /llms.txt</button>'),
+    )
+    for zh_str, en_str in static_ui_pairs:
+        en = en.replace(zh_str, en_str, 1)
     if '<html lang="en" data-site-lang="en"' not in en or "https://docs.spmos.ai/en" not in en:
         sys.exit("English docs homepage was not derived")
     if zh_answer in en:
         sys.exit("English docs homepage still shows the Chinese answer")
+    stripped = re.sub(r"<script\b[^>]*>[\s\S]*?</script>", "", en, flags=re.IGNORECASE)
+    stripped = stripped.replace("中文 /", "")
+    if re.search(r"[\u4e00-\u9fff]", stripped):
+        sys.exit("English docs homepage still contains untranslated Chinese UI copy")
     return en
 
 
@@ -436,14 +456,15 @@ def main() -> None:
         shutil.rmtree(DIST)
     (DIST / "assets").mkdir(parents=True)
 
-    for name in ("site.css", "site.js", "social-icons.svg", "mcp-conformance.py"):
+    for name in ("site.css", "site.js", "social-icons.svg", "mcp-conformance.py", "lucide.min.js", "spmos-docs.css"):
         shutil.copy(ROOT / "assets" / name, DIST / "assets" / name)
     # The media kit tells editors to attach this URL as the post image, so it
     # has to exist at a stable path rather than as a build-time hash.
-    shutil.copy(
-        ROOT / "assets" / "social" / "spmos-technical-report-social.png",
-        DIST / "assets" / "spmos-technical-report-social.png",
-    )
+    for social_img in ("spmos-technical-report-social.png", "spmos-og-card.jpg"):
+        shutil.copy(
+            ROOT / "assets" / "social" / social_img,
+            DIST / "assets" / social_img,
+        )
     for name in (
         "orbit-favicon-64.webp",
         "orbit-lockup-186.webp",

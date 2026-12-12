@@ -15,44 +15,22 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="SPMOS Docs" />
   <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale:alternate" content="en_US" />
   <meta property="og:url" content="https://docs.spmos.ai/" />
   <meta property="og:title" content="SPMOS 技术文档 — 可信任的自部署 AI" />
   <meta property="og:description" content="SPMOS 技术文档。一件产品，在客户自己的环境里训练和运行：专属 LoRA、既有知识库、Context Gateway、行为约束和 Harness。数据、权重、规则和记录留在现场。" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://docs.spmos.ai/assets/spmos-og-card.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="SPMOS 技术文档 — 可信任的自部署 AI" />
   <meta name="twitter:description" content="SPMOS 技术文档。一件产品，在客户自己的环境里训练和运行：专属 LoRA、既有知识库、Context Gateway、行为约束和 Harness。数据、权重、规则和记录留在现场。" />
-  <script type="application/ld+json" id="seo-jsonld">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://docs.spmos.ai/#organization","name":"SPMOS","url":"https://spmos.ai/","parentOrganization":{"@type":"Organization","name":"Veridical Tech, Inc.","url":"https://www.veridicaltech.com/"}},{"@type":"WebSite","@id":"https://docs.spmos.ai/#website","url":"https://docs.spmos.ai/","name":"SPMOS Docs","inLanguage":["zh-CN","en"],"publisher":{"@id":"https://docs.spmos.ai/#organization"}},{"@type":"WebPage","@id":"https://docs.spmos.ai/#webpage","url":"https://docs.spmos.ai/","name":"SPMOS 技术文档 — 可信任的自部署 AI","inLanguage":"zh-CN","isPartOf":{"@id":"https://docs.spmos.ai/#website"},"description":"SPMOS 技术文档。一件产品，在客户自己的环境里训练和运行：专属 LoRA、既有知识库、Context Gateway、行为约束和 Harness。数据、权重、规则和记录留在现场。"}]}</script>
+  <meta name="twitter:image" content="https://docs.spmos.ai/assets/spmos-og-card.jpg" />
+  <script type="application/ld+json" id="seo-jsonld">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://spmos.ai/#organization","name":"SPMOS","url":"https://spmos.ai/","parentOrganization":{"@type":"Organization","name":"Veridical Tech, Inc.","url":"https://www.veridicaltech.com/"}},{"@type":"WebSite","@id":"https://docs.spmos.ai/#website","url":"https://docs.spmos.ai/","name":"SPMOS Docs","inLanguage":["zh-CN","en"],"publisher":{"@id":"https://spmos.ai/#organization"}},{"@type":"WebPage","@id":"https://docs.spmos.ai/#webpage","url":"https://docs.spmos.ai/","name":"SPMOS 技术文档 — 可信任的自部署 AI","inLanguage":"zh-CN","isPartOf":{"@id":"https://docs.spmos.ai/#website"},"description":"SPMOS 技术文档。一件产品，在客户自己的环境里训练和运行：专属 LoRA、既有知识库、Context Gateway、行为约束和 Harness。数据、权重、规则和记录留在现场。"}]}</script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='22' fill='%23F04A00'/%3E%3Cg transform='translate(14 14) scale(0.16) translate(-224 -232)' fill='%23FFFFFF'%3E%3Cpath d='M 225 232 L 335 343 L 335 610 A 50 50 0 0 0 420 645 L 593 472 L 593 628 L 498 723 A 160 160 0 0 1 225 610 Z'/%3E%3Cpath transform='rotate(180 512 512)' d='M 225 232 L 335 343 L 335 610 A 50 50 0 0 0 420 645 L 593 472 L 593 628 L 498 723 A 160 160 0 0 1 225 610 Z'/%3E%3C/g%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/assets/spmos-docs.css" />
+  <script src="/assets/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            spmos: {
-              orange: '#F04A00',
-              accent: '#C2410C',
-              accentDark: '#E37851',
-              ink: '#111111',
-              surface: '#F7F7F5',
-              darksurface: '#161618',
-              border: '#E5E5E0',
-              darkborder: '#27272B'
-            }
-          },
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
   <style>
     body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; }
     .rhine-frame { position: relative; }
@@ -194,7 +172,7 @@
       <div id="doc-pager" class="mt-12 pt-6 border-t border-spmos-border dark:border-spmos-darkborder grid sm:grid-cols-2 gap-4"></div>
 
       <footer class="mt-12 pt-6 border-t border-spmos-border dark:border-spmos-darkborder flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 dark:text-neutral-400">
-        <span>SPMOS · Veridical Tech, Inc.</span>
+        <span>SPMOS · Veridical Tech, Inc. · <a href="mailto:contact@spmos.ai" class="text-spmos-orange hover:underline">contact@spmos.ai</a></span>
         <span>Self-policed, provenance-backed. © 2026</span>
       </footer>
     </main>
@@ -1082,12 +1060,16 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
     };
 
     let llmsTxtContent = "";
+    let llmsFullTxtContent = "";
     function loadLlmsIndex() {
-      return fetch("/llms.txt").then((res) => (res.ok ? res.text() : "")).then((text) => {
+      fetch("/llms.txt").then((res) => (res.ok ? res.text() : "")).then((text) => {
         if (!text) return;
         llmsTxtContent = text;
         const pre = document.getElementById("llms-pre");
         if (pre) pre.textContent = text;
+      }).catch(() => {});
+      fetch("/llms-full.txt").then((res) => (res.ok ? res.text() : "")).then((text) => {
+        if (text) llmsFullTxtContent = text;
       }).catch(() => {});
     }
 
@@ -1114,6 +1096,7 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
       return ('00000000' + (h >>> 0).toString(16)).slice(-8).repeat(8);
     }
 
+    let hmacVerifySeq = 0;
     async function mountHmacWidget() {
       const el = document.getElementById('hmac-widget');
       if (!el) return;
@@ -1121,40 +1104,61 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
       if (!state.hmacPayload) state.hmacPayload = DEFAULT_RECEIPT_JSON;
       if (!state.hmacSignature) state.hmacSignature = await computeHmacHex(DEFAULT_RECEIPT_JSON);
 
-      const currentHex = await computeHmacHex(state.hmacPayload);
-      const valid = currentHex === state.hmacSignature;
-
       el.innerHTML = `
         <div class="rhine-frame my-4 p-4 rounded-sm border border-spmos-border dark:border-spmos-darkborder bg-spmos-surface dark:bg-spmos-darksurface font-mono text-xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-bold text-spmos-orange">WEB CRYPTO HMAC-SHA256 VERIFIER</span>
-            <span class="px-2 py-0.5 rounded-sm font-bold ${valid ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : 'bg-red-500/15 text-red-600 dark:text-red-400'}">
-              ${valid ? (zh ? '验签通过：SHA-256 完全匹配' : 'VALID: HMAC-SHA256 MATCHED') : (zh ? '验签失败：载荷已被篡改!' : 'INVALID: DIGEST MISMATCH!')}
-            </span>
+            <span id="hmac-status-badge" class="px-2 py-0.5 rounded-sm font-bold"></span>
           </div>
-          <label class="block text-[10px] text-neutral-500 dark:text-neutral-400">${zh ? '可直接编辑下方 JSON 载荷测试真实加密验签：' : 'Edit the JSON payload directly to test real cryptographic verification:'}</label>
+          <label for="hmac-editor" class="block text-[10px] text-neutral-500 dark:text-neutral-400">${zh ? '可直接编辑下方 JSON 载荷测试真实加密验签：' : 'Edit the JSON payload directly to test real cryptographic verification:'}</label>
           <textarea id="hmac-editor" rows="7" class="w-full p-3 rounded-sm bg-spmos-ink text-neutral-200 text-[11px] font-mono border border-neutral-800 focus:outline-none focus:border-spmos-orange"></textarea>
           <div class="text-[10px] text-neutral-500 dark:text-neutral-400 break-all space-y-1">
-            <div>EXPECTED: <span class="text-emerald-600 dark:text-emerald-400">${state.hmacSignature.slice(0, 40)}...</span></div>
-            <div>COMPUTED: <span class="${valid ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}">${currentHex.slice(0, 40)}...</span></div>
+            <div>EXPECTED: <span id="hmac-expected-hex" class="text-emerald-600 dark:text-emerald-400"></span></div>
+            <div>COMPUTED: <span id="hmac-computed-hex"></span></div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button id="hmac-tamper-btn" class="px-3 py-1.5 rounded-sm bg-spmos-orange text-white font-semibold hover:bg-[#d94200]">${zh ? '模拟篡改载荷' : 'Tamper Payload'}</button>
-            <button id="hmac-restore-btn" class="px-3 py-1.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange">${zh ? '恢复原始签名载荷' : 'Restore Signed Payload'}</button>
+            <button type="button" id="hmac-tamper-btn" class="px-3 py-1.5 rounded-sm bg-spmos-orange text-white font-semibold hover:bg-[#d94200]">${zh ? '模拟篡改载荷' : 'Tamper Payload'}</button>
+            <button type="button" id="hmac-restore-btn" class="px-3 py-1.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange">${zh ? '恢复原始签名载荷' : 'Restore Signed Payload'}</button>
           </div>
         </div>`;
 
       const editor = document.getElementById('hmac-editor');
+      const badge = document.getElementById('hmac-status-badge');
+      const expectedEl = document.getElementById('hmac-expected-hex');
+      const computedEl = document.getElementById('hmac-computed-hex');
+      expectedEl.textContent = state.hmacSignature.slice(0, 40) + '...';
       editor.value = state.hmacPayload;
-      editor.addEventListener('input', (e) => { state.hmacPayload = e.target.value; mountHmacWidget(); });
+
+      async function updateHmacStatus() {
+        const seq = ++hmacVerifySeq;
+        const currentHex = await computeHmacHex(state.hmacPayload);
+        if (seq !== hmacVerifySeq) return;
+        const valid = currentHex === state.hmacSignature;
+        badge.className = 'px-2 py-0.5 rounded-sm font-bold ' + (valid
+          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+          : 'bg-red-500/15 text-red-600 dark:text-red-400');
+        badge.textContent = valid
+          ? (zh ? '验签通过：SHA-256 完全匹配' : 'VALID: HMAC-SHA256 MATCHED')
+          : (zh ? '验签失败：载荷已被篡改!' : 'INVALID: DIGEST MISMATCH!');
+        computedEl.className = valid ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500';
+        computedEl.textContent = currentHex.slice(0, 40) + '...';
+      }
+
+      editor.addEventListener('input', (e) => {
+        state.hmacPayload = e.target.value;
+        updateHmacStatus();
+      });
       document.getElementById('hmac-tamper-btn').addEventListener('click', () => {
         state.hmacPayload = DEFAULT_RECEIPT_JSON.replace('mem_obs_408', 'TAMPERED_MEMORY_999');
-        mountHmacWidget();
+        editor.value = state.hmacPayload;
+        updateHmacStatus();
       });
       document.getElementById('hmac-restore-btn').addEventListener('click', () => {
         state.hmacPayload = DEFAULT_RECEIPT_JSON;
-        mountHmacWidget();
+        editor.value = state.hmacPayload;
+        updateHmacStatus();
       });
+      await updateHmacStatus();
     }
 
     // ==================== INTERACTIVE GUARD POLICY SIMULATOR (4 PRIMITIVES + LIVE SQL) ====================
@@ -1169,38 +1173,63 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
         kb_read:     { label: 'kb_read_policy("eu_sop")', verdict: 'ALLOW', color: 'text-emerald-500', json: { rule: 'sop-read-allow', acl_check: 'PASSED', decision: 'ALLOW', audit_logged: true } }
       };
 
-      let cur = cases[state.guardTestKey] || cases.sql_delete;
-      if (state.customSql.trim()) {
-        const up = state.customSql.trim().toUpperCase();
-        const isMut = /\b(DELETE|DROP|UPDATE|INSERT|ALTER|TRUNCATE)\b/.test(up);
-        cur = {
-          verdict: isMut ? 'INTERCEPT' : 'ALLOW',
-          color: isMut ? 'text-red-500' : 'text-emerald-500',
-          json: { rule: 'sql-readonly-guard', input_sql: state.customSql.trim(), ast_readonly: !isMut, decision: isMut ? 'INTERCEPT' : 'ALLOW', audit_logged: true }
-        };
-      }
-
       el.innerHTML = `
         <div class="rhine-frame my-4 p-4 rounded-sm border border-spmos-border dark:border-spmos-darkborder bg-spmos-surface dark:bg-spmos-darksurface font-mono text-xs space-y-3">
           <div class="font-bold text-spmos-orange">${zh ? '测试 4 种内核原语（ALLOW / PAUSE / CANCEL / INTERCEPT）或输入自定义 SQL：' : 'Test all 4 primitives (ALLOW / PAUSE / CANCEL / INTERCEPT) or enter custom SQL:'}</div>
           <div class="flex flex-wrap gap-2">
             ${Object.entries(cases).map(([k, v]) => `
-              <button class="gtest-btn px-2.5 py-1.5 rounded-sm border text-[11px] transition-colors ${!state.customSql.trim() && k === state.guardTestKey ? 'bg-spmos-orange text-white border-spmos-orange font-semibold' : 'bg-white dark:bg-spmos-ink border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange'}" data-gk="${k}">${v.label}</button>
+              <button type="button" class="gtest-btn px-2.5 py-1.5 rounded-sm border text-[11px] transition-colors" data-gk="${k}">${v.label}</button>
             `).join('')}
           </div>
           <input id="guard-sql-input" type="text" class="w-full px-3 py-1.5 rounded-sm border border-spmos-border dark:border-spmos-darkborder bg-white dark:bg-spmos-ink text-xs focus:outline-none focus:border-spmos-orange" placeholder="${zh ? '输入任意 SQL 测试 AST 拦截（例如：SELECT * FROM sop 或 DROP TABLE users）' : 'Type any SQL to test AST check (e.g. SELECT * FROM sop or DROP TABLE users)'}" />
           <div class="p-3 rounded-sm bg-spmos-ink text-neutral-200 text-[11px] overflow-x-auto">
-            <div class="mb-1 font-bold ${cur.color}">GUARD VERDICT: ${cur.verdict}</div>
-            <pre>${JSON.stringify(cur.json, null, 2)}</pre>
+            <div id="guard-verdict-line" class="mb-1 font-bold"></div>
+            <pre id="guard-verdict-pre"></pre>
           </div>
         </div>`;
 
       const sqlInp = document.getElementById('guard-sql-input');
+      const verdictLine = document.getElementById('guard-verdict-line');
+      const verdictPre = document.getElementById('guard-verdict-pre');
+      const btns = el.querySelectorAll('.gtest-btn');
       sqlInp.value = state.customSql;
-      sqlInp.addEventListener('input', (e) => { state.customSql = e.target.value; mountGuardWidget(); });
-      document.querySelectorAll('.gtest-btn').forEach((b) => {
-        b.addEventListener('click', () => { state.customSql = ''; state.guardTestKey = b.dataset.gk; mountGuardWidget(); });
+
+      function updateGuardVerdict() {
+        const trimmed = state.customSql.trim();
+        let cur = cases[state.guardTestKey] || cases.sql_delete;
+        if (trimmed) {
+          const up = trimmed.toUpperCase();
+          const isMut = /\b(DELETE|DROP|UPDATE|INSERT|ALTER|TRUNCATE)\b/.test(up);
+          cur = {
+            verdict: isMut ? 'INTERCEPT' : 'ALLOW',
+            color: isMut ? 'text-red-500' : 'text-emerald-500',
+            json: { rule: 'sql-readonly-guard', input_sql: trimmed, ast_readonly: !isMut, decision: isMut ? 'INTERCEPT' : 'ALLOW', audit_logged: true }
+          };
+        }
+        btns.forEach((b) => {
+          const active = !trimmed && b.dataset.gk === state.guardTestKey;
+          b.className = 'gtest-btn px-2.5 py-1.5 rounded-sm border text-[11px] transition-colors ' + (active
+            ? 'bg-spmos-orange text-white border-spmos-orange font-semibold'
+            : 'bg-white dark:bg-spmos-ink border-spmos-border dark:border-spmos-darkborder hover:border-spmos-orange');
+        });
+        verdictLine.className = 'mb-1 font-bold ' + cur.color;
+        verdictLine.textContent = 'GUARD VERDICT: ' + cur.verdict;
+        verdictPre.textContent = JSON.stringify(cur.json, null, 2);
+      }
+
+      sqlInp.addEventListener('input', (e) => {
+        state.customSql = e.target.value;
+        updateGuardVerdict();
       });
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          state.customSql = '';
+          sqlInp.value = '';
+          state.guardTestKey = b.dataset.gk;
+          updateGuardVerdict();
+        });
+      });
+      updateGuardVerdict();
     }
 
     function mountSdkWidget() {
@@ -1211,9 +1240,9 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
         <div class="my-4 rounded-sm bg-spmos-ink border border-neutral-800 overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-[#18181c] border-b border-neutral-800">
             <div class="flex flex-wrap gap-1.5">
-              ${tabs.map(([k, lbl]) => `<button class="sdk-tab-btn px-2.5 py-1 rounded-sm font-mono text-[11px] ${state.sdkTab === k ? 'bg-spmos-orange text-white font-semibold' : 'text-neutral-400 hover:text-white'}" data-sk="${k}">${lbl}</button>`).join('')}
+              ${tabs.map(([k, lbl]) => `<button type="button" class="sdk-tab-btn px-2.5 py-1 rounded-sm font-mono text-[11px] ${state.sdkTab === k ? 'bg-spmos-orange text-white font-semibold' : 'text-neutral-400 hover:text-white'}" data-sk="${k}">${lbl}</button>`).join('')}
             </div>
-            <button id="copy-sdk-btn" class="font-mono text-[10px] text-neutral-400 hover:text-spmos-orange">${state.lang === 'zh' ? '复制' : 'Copy'}</button>
+            <button type="button" id="copy-sdk-btn" class="font-mono text-[10px] text-neutral-400 hover:text-spmos-orange">${state.lang === 'zh' ? '复制' : 'Copy'}</button>
           </div>
           <pre class="p-4 text-[11px] font-mono leading-relaxed text-neutral-200 overflow-x-auto"><code></code></pre>
         </div>`;
@@ -1223,6 +1252,17 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
     }
 
     // ==================== CLEAN HTML -> MARKDOWN CONVERTER ====================
+    function tableToMarkdown(table) {
+      const rows = Array.from(table.querySelectorAll('tr')).map((tr) =>
+        Array.from(tr.querySelectorAll('th, td')).map((cell) => cell.textContent.trim().replace(/\|/g, '\\|').replace(/\s+/g, ' '))
+      ).filter((r) => r.length > 0);
+      if (!rows.length) return '';
+      const header = `| ${rows[0].join(' | ')} |`;
+      const sep = `| ${rows[0].map(() => '---').join(' | ')} |`;
+      const body = rows.slice(1).map((r) => `| ${r.join(' | ')} |`);
+      return [header, sep, ...body].join('\n');
+    }
+
     function pageToCleanMarkdown(pid, lang) {
       const p = docs[pid];
       const tmp = document.createElement('div');
@@ -1234,11 +1274,22 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
         if (tag === 'H2') lines.push(`## ${node.textContent.trim()}`, '');
         else if (tag === 'H3') lines.push(`### ${node.textContent.trim()}`, '');
         else if (tag === 'P') lines.push(node.textContent.trim(), '');
-        else if (tag === 'UL') {
-          node.querySelectorAll('li').forEach((li) => lines.push(`- ${li.textContent.trim()}`));
+        else if (tag === 'UL' || tag === 'OL') {
+          node.querySelectorAll('li').forEach((li, i) => lines.push(tag === 'OL' ? `${i + 1}. ${li.textContent.trim()}` : `- ${li.textContent.trim()}`));
           lines.push('');
         } else if (node.classList.contains('code-box')) {
           lines.push('```', node.textContent.trim(), '```', '');
+        } else if (tag === 'TABLE' || node.querySelector('table')) {
+          const tbl = tag === 'TABLE' ? node : node.querySelector('table');
+          const mdTbl = tableToMarkdown(tbl);
+          if (mdTbl) lines.push(mdTbl, '');
+        } else if (node.id === 'sdk-tabs-widget') {
+          lines.push('```', sdkExamples[state.sdkTab].trim(), '```', '');
+        } else if (node.id === 'hmac-widget') {
+          lines.push('```json', DEFAULT_RECEIPT_JSON, '```', '');
+        } else if (node.classList.contains('rhine-frame')) {
+          const txt = Array.from(node.children).map((c) => c.textContent.trim()).filter(Boolean).join(' — ');
+          if (txt) lines.push(`> ${txt}`, '');
         }
       });
       return lines.join('\n');
@@ -1360,9 +1411,19 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
     }
 
     function applyLanguage() {
-      document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+      const zh = state.lang === 'zh';
+      document.documentElement.lang = zh ? 'zh-CN' : 'en';
       document.title = uiText[state.lang].page_title;
-      document.getElementById('lang-toggle').innerHTML = state.lang === 'zh'
+      const desc = zh
+        ? 'SPMOS 技术文档。一件产品，在客户自己的环境里训练和运行：专属 LoRA、既有知识库、Context Gateway、行为约束和 Harness。数据、权重、规则和记录留在现场。'
+        : "SPMOS documentation. One product, trained and run in the customer's environment: dedicated LoRA, the existing knowledge base, Context Gateway, behavior constraints, and Harness. Data, weights, rules, and the record stay on site.";
+      const setMeta = (sel, val) => { const m = document.querySelector(sel); if (m) m.setAttribute('content', val); };
+      setMeta('meta[name="description"]', desc);
+      setMeta('meta[property="og:title"]', uiText[state.lang].page_title);
+      setMeta('meta[property="og:description"]', desc);
+      setMeta('meta[name="twitter:title"]', uiText[state.lang].page_title);
+      setMeta('meta[name="twitter:description"]', desc);
+      document.getElementById('lang-toggle').innerHTML = zh
         ? '<span class="text-spmos-orange">中文</span> / EN'
         : '中文 / <span class="text-spmos-orange">EN</span>';
       document.querySelectorAll('[data-i18n]').forEach((el) => {
@@ -1460,12 +1521,14 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
       } catch (e) {}
       const path = (location.pathname || '/').replace(/\/+$/, '') || '/';
       const siteLang = document.documentElement.dataset.siteLang;
-      if (path === '/en' || siteLang === 'en') state.lang = 'en';
-      else {
+      if (path === '/en' || siteLang === 'en') {
+        state.lang = 'en';
+      } else if (path === '/' || siteLang === 'zh') {
         let savedLang = '';
-        try { savedLang = localStorage.getItem('spmos_docs_lang') || ''; } catch (e) {}
-        if (savedLang === 'en' || savedLang === 'zh') state.lang = savedLang;
-        else state.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+        try { savedLang = sessionStorage.getItem('spmos_docs_lang') || ''; } catch (e) {}
+        state.lang = (savedLang === 'en' || savedLang === 'zh') ? savedLang : 'zh';
+      } else {
+        state.lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
       }
 
       // Parse initial URL hash route (#/pageId)
@@ -1484,10 +1547,11 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
       document.getElementById('logo-home-btn').addEventListener('click', () => navigateTo('overview'));
       document.getElementById('lang-toggle').addEventListener('click', () => {
         const next = state.lang === 'zh' ? 'en' : 'zh';
-        try { localStorage.setItem('spmos_docs_lang', next); } catch (e) {}
+        try { sessionStorage.setItem('spmos_docs_lang', next); } catch (e) {}
         const pathNow = (location.pathname || '/').replace(/\/+$/, '') || '/';
-        if (next === 'en' && pathNow !== '/en') { location.assign('/en'); return; }
-        if (next === 'zh' && pathNow === '/en') { location.assign('/'); return; }
+        const hash = location.hash || '';
+        if (next === 'en' && pathNow !== '/en') { location.assign('/en' + hash); return; }
+        if (next === 'zh' && pathNow === '/en') { location.assign('/' + hash); return; }
         state.lang = next;
         applyLanguage();
       });
@@ -1522,9 +1586,11 @@ msg = client.messages.create(model="spmos-enterprise-core", max_tokens=1024, mes
       document.getElementById('mobile-llms-btn').addEventListener('click', () => { closeMobileSidebar(); openLlms(); });
       document.getElementById('close-llms-btn').addEventListener('click', () => { llmsModal.classList.add('hidden'); llmsModal.classList.remove('flex'); });
       llmsModal.addEventListener('click', (e) => { if (e.target === llmsModal) { llmsModal.classList.add('hidden'); llmsModal.classList.remove('flex'); } });
-      document.getElementById('copy-llms-btn').addEventListener('click', () => copyText(llmsTxtContent));
+      document.getElementById('copy-llms-btn').addEventListener('click', () => {
+        copyText(llmsTxtContent || pageOrder.map((pid) => `- ${docs[pid].title[state.lang]}: https://docs.spmos.ai/#/${pid}`).join('\n'));
+      });
       document.getElementById('copy-llms-full-btn').addEventListener('click', () => {
-        const full = pageOrder.map((pid) => pageToCleanMarkdown(pid, state.lang)).join('\n---\n\n');
+        const full = llmsFullTxtContent || pageOrder.map((pid) => pageToCleanMarkdown(pid, state.lang)).join('\n---\n\n');
         copyText(full);
       });
 
